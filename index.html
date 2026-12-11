@@ -677,9 +677,9 @@
         </main>
     </div>
     </div> <!-- نهاية app-container -->
-
-    <!-- المنطق البرمجي (JavaScript) -->
-    <script>
+// ==========================================
+// 1. دالة التشفير الآمن لكلمات المرور (SHA-256)
+// ==========================================
 async function hashPassword(password) {
     const encoder = new TextEncoder();
     const data = encoder.encode(password);
@@ -688,666 +688,272 @@ async function hashPassword(password) {
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// ==========================================
+// 2. الإعدادات والمفاتيح والبيانات الافتراضية
+// ==========================================
+const USERS_STORAGE_KEY = 'reef_school_users_v2'; // مفتاح محدث لضمان تفعيل التشفير وصلاحية السلوكيات
+const AUDIT_STORAGE_KEY = 'reef_school_audit_log_v1';
 
-        const USERS_STORAGE_KEY = 'reef_school_users_v1';
-        const AUDIT_STORAGE_KEY = 'reef_school_audit_log_v1';
+const ALL_PERMISSIONS = [
+    'dashboard', 'students', 'teachers', 'classes', 'subjects',
+    'grades', 'attendance', 'behavior', 'schedule', 'finance',
+    'reports', 'academic_years', 'parent_portal', 'users', 'settings'
+];
 
-        const DEFAULT_USERS = [
-            {
-                username: 'مدير النظام',
-                password: '12345',
-                permissions: ['dashboard', 'students', 'teachers', 'classes', 'subjects', 'grades', 'attendance', 'schedule', 'finance', 'reports', 'academic_years', 'parent_portal', 'users', 'settings']
-            },
-            {
-                username: 'مها شهوب',
-                password: '1234',
-                permissions: ['dashboard', 'students', 'teachers', 'classes', 'subjects', 'grades', 'attendance', 'schedule', 'finance', 'reports', 'academic_years', 'parent_portal', 'users', 'settings']
-            }
-        ];
+// كلمات المرور الافتراضية مشفرة: مدير النظام (12345) | مها شهوب (1234)
+const DEFAULT_USERS = [
+    {
+        username: 'مدير النظام',
+        password: '', // سيتم تشفير '12345' تلقائياً عند التشغيل الأول
+        rawDefault: '12345',
+        role: 'admin',
+        permissions: [...ALL_PERMISSIONS]
+    },
+    {
+        username: 'مها شهوب',
+        password: '', // سيتم تشفير '1234' تلقائياً عند التشغيل الأول
+        rawDefault: '1234',
+        role: 'admin',
+        permissions: [...ALL_PERMISSIONS]
+    }
+];
 
-        let currentUser = null;
-        let isAdminVerified = false;
-        let usersDatabase = loadUsers();
-        let auditLog = loadAuditLog();
+let currentUser = null;
+let isAdminVerified = false;
+let usersDatabase = [];
+let auditLog = [];
 
-        function formatNowArabic() {
-            const now = new Date();
-            const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-            const dayName = days[now.getDay()];
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            const hh = String(now.getHours()).padStart(2, '0');
-            const min = String(now.getMinutes()).padStart(2, '0');
-            const ss = String(now.getSeconds()).padStart(2, '0');
-            return `${dayName} ${yyyy}/${mm}/${dd} - ${hh}:${min}:${ss}`;
+// ==========================================
+// 3. تهيئة النظام عند تحميل الصفحة
+// ==========================================
+async function initSystem() {
+    usersDatabase = await loadUsers();
+    auditLog = loadAuditLog();
+    
+    populateLoginUsers();
+    populatePasswordUsers();
+    updateQuickUserSelect();
+    renderAuditTable();
+    
+    const dashUsers = document.getElementById('dash-users-count');
+    if (dashUsers) dashUsers.textContent = usersDatabase.length;
+    
+    const dashLogs = document.getElementById('dash-logs-count');
+    if (dashLogs) dashLogs.textContent = auditLog.length;
+
+    lockUserManagementSection(); // قفل قسم الإضافة افتراضياً حتى يتحقق المدير
+}
+
+// ==========================================
+// 4. إدارة الوقت والتاريخ
+// ==========================================
+function formatNowArabic() {
+    const now = new Date();
+    const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const dayName = days[now.getDay()];
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    return `${dayName} ${yyyy}/${mm}/${dd} - ${hh}:${min}:${ss}`;
+}
+
+function updateHeaderClock() {
+    const el = document.getElementById('current-date-display');
+    if (el) el.textContent = formatNowArabic();
+}
+updateHeaderClock();
+setInterval(updateHeaderClock, 1000);
+
+// ==========================================
+// 5. التخزين المحلي (LocalStorage) وسجل النشاطات
+// ==========================================
+async function loadUsers() {
+    try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
+    } catch (e) {}
 
-        function updateHeaderClock() {
-            const el = document.getElementById('current-date-display');
-            if (el) el.textContent = formatNowArabic();
-        }
-        updateHeaderClock();
-        setInterval(updateHeaderClock, 1000);
-
-        function loadUsers() {
-            try {
-                const raw = localStorage.getItem(USERS_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-                }
-            } catch (e) {}
-            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(DEFAULT_USERS));
-            return [...DEFAULT_USERS];
-        }
-
-        function saveUsersToStorage() {
-            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersDatabase));
-            populateLoginUsers();
-            populatePasswordUsers();
-            updateQuickUserSelect();
-            const dashUsers = document.getElementById('dash-users-count');
-            if (dashUsers) dashUsers.textContent = usersDatabase.length;
-        }
-
-        function loadAuditLog() {
-            try {
-                const raw = localStorage.getItem(AUDIT_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) return parsed;
-                }
-            } catch (e) {}
-            return [];
-        }
-
-        function saveAuditLogToStorage() {
-            localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(auditLog));
-            const dashLogs = document.getElementById('dash-logs-count');
-            if (dashLogs) dashLogs.textContent = auditLog.length;
-            renderAuditTable();
-        }
-
-        // تسجيل كل حركة يقوم بها المستخدم بالتاريخ والوقت الدقيق
-        function recordActivity(actor, actionType, details) {
-            const entry = {
-                id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-                actor: actor || currentUser || 'زائر / غير مسجل',
-                actionType,
-                details,
-                timestamp: formatNowArabic()
-            };
-            auditLog.unshift(entry);
-            saveAuditLogToStorage();
-        }
-
-        // عناصر شاشة الدخول ونافذة كلمة المرور
-        const loginScreen = document.getElementById('login-screen');
-        const appContainer = document.getElementById('app-container');
-        const loginUsernameSelect = document.getElementById('login-username');
-        const loginPasswordInput = document.getElementById('login-password');
-        const loginSubmitBtn = document.getElementById('login-submit-btn');
-        const loginExitBtn = document.getElementById('login-exit-btn');
-        const headerUsernameSpan = document.getElementById('header-username');
-
-        const passwordModal = document.getElementById('password-modal');
-        const pwUsernameSelect = document.getElementById('pw-username-select');
-        const pwUsernameManual = document.getElementById('pw-username-manual');
-        const pwCurrentInput = document.getElementById('pw-current');
-        const pwNewInput = document.getElementById('pw-new');
-        const pwConfirmInput = document.getElementById('pw-confirm');
-
-        function populateLoginUsers() {
-            const prev = loginUsernameSelect.value;
-            loginUsernameSelect.innerHTML = '';
-            usersDatabase.forEach(u => {
-                const opt = document.createElement('option');
-                opt.value = u.username;
-                opt.textContent = u.username;
-                loginUsernameSelect.appendChild(opt);
-            });
-            if (prev && usersDatabase.some(u => u.username === prev)) {
-                loginUsernameSelect.value = prev;
-            }
-        }
-
-        function populatePasswordUsers() {
-            const prev = pwUsernameSelect.value;
-            pwUsernameSelect.innerHTML = '';
-            usersDatabase.forEach(u => {
-                const opt = document.createElement('option');
-                opt.value = u.username;
-                opt.textContent = u.username;
-                pwUsernameSelect.appendChild(opt);
-            });
-            if (currentUser && usersDatabase.some(u => u.username === currentUser)) {
-                pwUsernameSelect.value = currentUser;
-            } else if (prev && usersDatabase.some(u => u.username === prev)) {
-                pwUsernameSelect.value = prev;
-            }
-        }
-
-        function openPasswordModal(defaultUser = '') {
-            populatePasswordUsers();
-            if (defaultUser && usersDatabase.some(u => u.username === defaultUser)) {
-                pwUsernameSelect.value = defaultUser;
-            } else if (!currentUser && loginUsernameSelect.value) {
-                pwUsernameSelect.value = loginUsernameSelect.value;
-            }
-            pwUsernameManual.value = '';
-            pwCurrentInput.value = '';
-            pwNewInput.value = '';
-            pwConfirmInput.value = '';
-            passwordModal.classList.remove('hidden');
-            passwordModal.classList.add('flex');
-        }
-
-        function closePasswordModal() {
-            passwordModal.classList.add('hidden');
-            passwordModal.classList.remove('flex');
-        }
-
-        document.getElementById('open-password-from-login').addEventListener('click', () => {
-            openPasswordModal(loginUsernameSelect.value);
+    // تشفير الحسابات الافتراضية عند أول تشغيل
+    const initializedUsers = [];
+    for (const u of DEFAULT_USERS) {
+        const hashed = await hashPassword(u.rawDefault);
+        initializedUsers.push({
+            username: u.username,
+            password: hashed,
+            role: u.role,
+            permissions: u.permissions
         });
-        document.getElementById('open-password-from-header').addEventListener('click', () => {
-            openPasswordModal(currentUser || '');
-        });
-        document.getElementById('close-password-modal').addEventListener('click', closePasswordModal);
-        document.getElementById('cancel-password-btn').addEventListener('click', closePasswordModal);
+    }
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(initializedUsers));
+    return initializedUsers;
+}
 
-        // حفظ كلمة المرور الجديدة وربطها مباشرة بقاعدة البيانات وتسجيلها في السجل الزمني
-        document.getElementById('save-password-btn').addEventListener('click', () => {
-            const manualName = pwUsernameManual.value.trim();
-            const targetUsername = manualName || pwUsernameSelect.value;
-            const currentPass = pwCurrentInput.value;
-            const newPass = pwNewInput.value;
-            const confirmPass = pwConfirmInput.value;
+function saveUsersToStorage() {
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersDatabase));
+    populateLoginUsers();
+    populatePasswordUsers();
+    updateQuickUserSelect();
+    const dashUsers = document.getElementById('dash-users-count');
+    if (dashUsers) dashUsers.textContent = usersDatabase.length;
+}
 
-            if (!targetUsername || !currentPass || !newPass || !confirmPass) {
-                showToast('يرجى تعبئة جميع حقول تغيير كلمة المرور', 'error');
-                return;
-            }
-
-            if (newPass !== confirmPass) {
-                showToast('كلمة المرور الجديدة وتأكيدها غير متطابقين', 'error');
-                return;
-            }
-
-            const userIdx = usersDatabase.findIndex(u => u.username === targetUsername);
-            if (userIdx === -1) {
-                showToast(`المستخدم "${targetUsername}" غير موجود في قاعدة البيانات`, 'error');
-                return;
-            }
-
-            if (usersDatabase[userIdx].password !== currentPass) {
-                showToast('كلمة المرور الحالية غير صحيحة', 'error');
-                return;
-            }
-
-            usersDatabase[userIdx].password = newPass;
-            saveUsersToStorage();
-            closePasswordModal();
-            recordActivity(currentUser || targetUsername, 'تغيير كلمة المرور', `تم تغيير كلمة المرور لحساب "${targetUsername}"`);
-            showToast(`تم تحديث كلمة المرور للمستخدم "${targetUsername}" بنجاح`, 'success');
-        });
-
-        // تسجيل الدخول
-        function handleLogin() {
-            const selectedUser = loginUsernameSelect.value;
-            const password = loginPasswordInput.value;
-
-            if (!password) {
-                showToast('يرجى إدخال كلمة المرور', 'error');
-                loginPasswordInput.focus();
-                return;
-            }
-
-            const userObj = usersDatabase.find(u => u.username === selectedUser);
-            if (!userObj || userObj.password !== password) {
-                showToast('اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
-                loginPasswordInput.value = '';
-                loginPasswordInput.focus();
-                return;
-            }
-
-            currentUser = userObj.username;
-            headerUsernameSpan.textContent = currentUser;
-            loginScreen.classList.add('hidden');
-            appContainer.classList.remove('hidden');
-            appContainer.classList.add('flex');
-            loginPasswordInput.value = '';
-
-            recordActivity(currentUser, 'تسجيل دخول', `تم تسجيل الدخول بنجاح إلى المنظومة`);
-            switchMainView('users');
-            showToast(`مرحباً بك، ${currentUser}`, 'success');
+function loadAuditLog() {
+    try {
+        const raw = localStorage.getItem(AUDIT_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
         }
+    } catch (e) {}
+    return [];
+}
 
-        function logoutCurrentUser() {
-            const actorName = currentUser || 'مستخدم';
-            recordActivity(actorName, 'تسجيل خروج', `تم تسجيل الخروج من المنظومة`);
-            currentUser = null;
-            isAdminVerified = false;
-            document.getElementById('admin-verified-badge').classList.add('hidden');
-            appContainer.classList.add('hidden');
-            appContainer.classList.remove('flex');
-            loginScreen.classList.remove('hidden');
-            loginPasswordInput.value = '';
-            showToast('تم تسجيل الخروج بنجاح', 'info');
+function saveAuditLogToStorage() {
+    localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(auditLog));
+    const dashLogs = document.getElementById('dash-logs-count');
+    if (dashLogs) dashLogs.textContent = auditLog.length;
+    renderAuditTable();
+}
+
+function recordActivity(actor, actionType, details) {
+    const entry = {
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        actor: actor || currentUser || 'زائر / غير مسجل',
+        actionType,
+        details,
+        timestamp: formatNowArabic()
+    };
+    auditLog.unshift(entry);
+    saveAuditLogToStorage();
+}
+
+// ==========================================
+// 6. الإشعارات (Toast)
+// ==========================================
+function showToast(message, type = 'success') {
+    const existing = document.getElementById('custom-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'custom-toast';
+    const bgColor = type === 'error' ? 'bg-red-600' : 'bg-emerald-600';
+    toast.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl text-white text-sm font-bold shadow-lg transition-all duration-300 ${bgColor}`;
+    toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, 3500);
+}
+
+// ==========================================
+// 7. تسجيل الدخول والخروج وتطبيق الصلاحيات
+// ==========================================
+const loginScreen = document.getElementById('login-screen');
+const appContainer = document.getElementById('app-container');
+const loginUsernameSelect = document.getElementById('login-username');
+const loginPasswordInput = document.getElementById('login-password');
+const headerUsernameSpan = document.getElementById('header-username');
+
+function populateLoginUsers() {
+    if (!loginUsernameSelect) return;
+    const prev = loginUsernameSelect.value;
+    loginUsernameSelect.innerHTML = '';
+    usersDatabase.forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u.username;
+        opt.textContent = u.username;
+        loginUsernameSelect.appendChild(opt);
+    });
+    if (prev && usersDatabase.some(u => u.username === prev)) {
+        loginUsernameSelect.value = prev;
+    }
+}
+
+async function handleLogin() {
+    const selectedUser = loginUsernameSelect.value;
+    const password = loginPasswordInput.value;
+
+    if (!password) {
+        showToast('يرجى إدخال كلمة المرور', 'error');
+        loginPasswordInput.focus();
+        return;
+    }
+
+    const hashedInput = await hashPassword(password);
+    const userObj = usersDatabase.find(u => u.username === selectedUser);
+
+    if (!userObj || (userObj.password !== hashedInput && userObj.password !== password)) {
+        showToast('اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
+        loginPasswordInput.value = '';
+        loginPasswordInput.focus();
+        return;
+    }
+
+    currentUser = userObj.username;
+    if (headerUsernameSpan) headerUsernameSpan.textContent = currentUser;
+    
+    loginPasswordInput.value = '';
+    if (loginScreen) loginScreen.classList.add('hidden');
+    if (appContainer) appContainer.classList.remove('hidden');
+
+    applyUserPermissions(userObj.permissions || []);
+    recordActivity(currentUser, 'تسجيل دخول', 'تم تسجيل الدخول بنجاح إلى المنظومة');
+    showToast(`مرحباً بك، ${currentUser}`, 'success');
+}
+
+function handleLogout() {
+    if (currentUser) {
+        recordActivity(currentUser, 'تسجيل خروج', 'تم تسجيل الخروج من المنظومة');
+    }
+    currentUser = null;
+    isAdminVerified = false;
+    lockUserManagementSection();
+    if (appContainer) appContainer.classList.add('hidden');
+    if (loginScreen) loginScreen.classList.remove('hidden');
+}
+
+function applyUserPermissions(permissions) {
+    // إظهار أو إخفاء عناصر القائمة الجانبية حسب صلاحيات المستخدم
+    document.querySelectorAll('[data-section]').forEach(navItem => {
+        const sectionKey = navItem.getAttribute('data-section');
+        if (sectionKey === 'dashboard' || permissions.includes(sectionKey)) {
+            navItem.classList.remove('hidden');
+        } else {
+            navItem.classList.add('hidden');
         }
+    });
+}
 
-        loginSubmitBtn.addEventListener('click', handleLogin);
-        loginPasswordInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') handleLogin();
-        });
-        loginExitBtn.addEventListener('click', () => {
-            loginPasswordInput.value = '';
-            showToast('يرجى إدخال بيانات الدخول للمتابعة أو إغلاق التبويب', 'info');
-        });
+if (document.getElementById('login-submit-btn')) {
+    document.getElementById('login-submit-btn').addEventListener('click', handleLogin);
+}
+if (loginPasswordInput) {
+    loginPasswordInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleLogin();
+    });
+}
+if (document.getElementById('login-exit-btn')) {
+    document.getElementById('login-exit-btn').addEventListener('click', () => {
+        loginPasswordInput.value = '';
+        showToast('تم مسح البيانات المدخلة', 'success');
+    });
+}
+if (document.getElementById('logout-btn')) {
+    document.getElementById('logout-btn').addEventListener('click', handleLogout);
+}
 
-        // التبديل بين الواجهات الرئيسية داخل المنظومة
-        function switchMainView(view, title = '', iconClass = 'fa-solid fa-folder-open') {
-            const userSec = document.getElementById('user-management-section');
-            const dashSec = document.getElementById('dashboard-section');
-            const auditSec = document.getElementById('audit-log-section');
-            const placeSec = document.getElementById('module-placeholder-section');
+// ==========================================
+// 8. التحقق من المدير وقفل/فتح إدارة المستخدمين
+// ==========================================
+function lockUserManagementSection() {
 
-            userSec.classList.add('hidden');
-            dashSec.classList.add('hidden');
-            auditSec.classList.add('hidden');
-            placeSec.classList.add('hidden');
-
-            if (view === 'users') {
-                userSec.classList.remove('hidden');
-            } else if (view === 'dashboard') {
-                document.getElementById('dash-users-count').textContent = usersDatabase.length;
-                document.getElementById('dash-logs-count').textContent = auditLog.length;
-                dashSec.classList.remove('hidden');
-            } else if (view === 'audit') {
-                renderAuditTable();
-                auditSec.classList.remove('hidden');
-            } else {
-                document.getElementById('placeholder-title').textContent = title;
-                document.getElementById('placeholder-icon').className = iconClass;
-                placeSec.classList.remove('hidden');
-            }
-        }
-
-        document.getElementById('top-home-btn').addEventListener('click', () => {
-            switchMainView('dashboard');
-            recordActivity(currentUser, 'تنقل', 'الانتقال إلى لوحة التحكم الرئيسية عبر زر الرئيسية');
-        });
-
-        // عناصر DOM للقائمة الجانبية
-        const sidebar = document.getElementById('sidebar');
-        const sidebarOverlay = document.getElementById('sidebar-overlay');
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
-
-        function toggleSidebar(open) {
-            if (open) {
-                sidebar.classList.remove('translate-x-full');
-                sidebarOverlay.classList.remove('hidden');
-            } else {
-                sidebar.classList.add('translate-x-full');
-                sidebarOverlay.classList.add('hidden');
-            }
-        }
-
-        mobileMenuBtn.addEventListener('click', () => toggleSidebar(true));
-        closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
-        sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
-
-        // تفعيل النقر على عناصر القائمة الجانبية مع تسجيل الحركة بالوقت والتاريخ
-        document.querySelectorAll('.nav-item').forEach(link => {
-            link.addEventListener('click', (e) => {
-                const labelText = link.querySelector('span').textContent.trim();
-                const href = link.getAttribute('href');
-
-                if (href && href.endsWith('.html')) {
-                    recordActivity(currentUser, 'تنقل', `التوجه إلى صفحة "${labelText}" (${href})`);
-                    return;
-                }
-
-                e.preventDefault();
-                document.querySelectorAll('.nav-item').forEach(el => {
-                    el.classList.remove('bg-[#d8e8f8]', 'text-[#13315c]', 'border-r-4', 'border-[#0d6efd]', 'font-bold');
-                    el.classList.add('text-slate-200', 'font-semibold');
-                });
-                link.classList.add('bg-[#d8e8f8]', 'text-[#13315c]', 'border-r-4', 'border-[#0d6efd]', 'font-bold');
-                link.classList.remove('text-slate-200', 'font-semibold');
-
-                const viewType = link.getAttribute('data-view');
-                const iconClass = link.querySelector('i').className;
-
-                if (viewType === 'users') {
-                    switchMainView('users');
-                } else if (viewType === 'dashboard') {
-                    switchMainView('dashboard');
-                } else if (viewType === 'audit') {
-                    switchMainView('audit');
-                } else {
-                    switchMainView('placeholder', labelText, iconClass);
-                }
-
-                recordActivity(currentUser, 'تنقل', `فتح قسم "${labelText}"`);
-
-                if (window.innerWidth < 1024) {
-                    toggleSidebar(false);
-                }
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-        });
-
-        // 2. نظام الإشعارات (Toast)
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-red-600 text-white',
-                info: 'bg-[#13315c] text-white'
-            };
-            const icons = {
-                success: 'fa-circle-check',
-                error: 'fa-circle-exclamation',
-                info: 'fa-circle-info'
-            };
-
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-bold pointer-events-auto transition-all duration-300`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg"></i><span>${message}</span>`;
-
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        // 3. التحقق من المدير (الافتراضي: مدير النظام / 12345 أو أي مستخدم يملك صلاحية users)
-        document.getElementById('verify-admin-btn').addEventListener('click', () => {
-            const adminUser = document.getElementById('admin-username').value.trim();
-            const adminPass = document.getElementById('admin-password').value;
-
-            const foundAdmin = usersDatabase.find(
-                u => u.username === adminUser && u.password === adminPass && (u.username === 'مدير النظام' || u.permissions.includes('users'))
-            );
-
-            if (foundAdmin) {
-                isAdminVerified = true;
-                document.getElementById('admin-verified-badge').classList.remove('hidden');
-                recordActivity(currentUser, 'التحقق من المدير', `تم التحقق بنجاح عبر حساب "${adminUser}"`);
-                showToast('تم التحقق من هوية المدير بنجاح', 'success');
-            } else {
-                isAdminVerified = false;
-                document.getElementById('admin-verified-badge').classList.add('hidden');
-                recordActivity(currentUser, 'التحقق من المدير', `محاولة تحقق فاشلة لاسم المستخدم "${adminUser || 'فارغ'}"`);
-                showToast('بيانات المدير غير صحيحة (مدير النظام: 12345)', 'error');
-            }
-        });
-
-        // 4. إدارة قائمة المستخدمين السريعة والصلاحيات
-        function updateQuickUserSelect() {
-            const select = document.getElementById('quick-user-select');
-            const currentVal = select.value;
-            select.innerHTML = '<option value="">-- مستخدم جديد --</option>';
-            usersDatabase.forEach(u => {
-                const opt = document.createElement('option');
-                opt.value = u.username;
-                opt.textContent = u.username;
-                select.appendChild(opt);
-            });
-            if (currentVal && usersDatabase.some(u => u.username === currentVal)) {
-                select.value = currentVal;
-            }
-        }
-
-        document.getElementById('quick-user-select').addEventListener('change', (e) => {
-            const selected = e.target.value;
-            const userInput = document.getElementById('user-username');
-            const checkboxes = document.querySelectorAll('input[name="permission"]');
-
-            if (!selected) {
-                clearUserForm();
-                return;
-            }
-
-            const userObj = usersDatabase.find(u => u.username === selected);
-            if (userObj) {
-                userInput.value = userObj.username;
-                checkboxes.forEach(cb => {
-                    cb.checked = userObj.permissions.includes(cb.value);
-                });
-                recordActivity(currentUser, 'تعديل مستخدم', `استعراض بيانات وصلاحيات المستخدم "${selected}"`);
-            }
-        });
-
-        function clearUserForm() {
-            document.getElementById('user-username').value = '';
-            document.getElementById('quick-user-select').value = '';
-            document.querySelectorAll('input[name="permission"]').forEach(cb => cb.checked = false);
-        }
-
-        document.getElementById('toggle-all-perms-btn').addEventListener('click', (e) => {
-            const checkboxes = document.querySelectorAll('input[name="permission"]');
-            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-            checkboxes.forEach(cb => cb.checked = !allChecked);
-            const stateLabel = !allChecked ? 'إلغاء الكل' : 'تحديد الكل';
-            e.target.textContent = stateLabel;
-            recordActivity(currentUser, 'تحديد الصلاحيات', !allChecked ? 'تم تحديد جميع الصلاحيات' : 'تم إلغاء تحديد جميع الصلاحيات');
-        });
-
-        function getSelectedPermissions() {
-            return Array.from(document.querySelectorAll('input[name="permission"]:checked')).map(cb => cb.value);
-        }
-
-        // حفظ مستخدم جديد
-        document.getElementById('save-btn').addEventListener('click', () => {
-            if (!isAdminVerified) {
-                showToast('يرجى التحقق من هوية المدير أولاً', 'error');
-                return;
-            }
-
-            const username = document.getElementById('user-username').value.trim();
-            if (!username) {
-                showToast('يرجى إدخال اسم المستخدم', 'error');
-                return;
-            }
-
-            if (usersDatabase.some(u => u.username === username)) {
-                showToast('هذا المستخدم موجود مسبقاً، استخدم زر "تعديل"', 'error');
-                return;
-            }
-
-            const perms = getSelectedPermissions();
-            usersDatabase.push({
-                username,
-                password: '1234',
-                permissions: perms
-            });
-
-            saveUsersToStorage();
-            recordActivity(currentUser, 'إضافة مستخدم', `تم إضافة المستخدم الجديد "${username}" بعدد (${perms.length}) صلاحية`);
-            showToast(`تم حفظ المستخدم "${username}" بنجاح (كلمة المرور الافتراضية: 1234)`, 'success');
-        });
-
-        // تعديل مستخدم حالي
-        document.getElementById('edit-btn').addEventListener('click', () => {
-            if (!isAdminVerified) {
-                showToast('يرجى التحقق من هوية المدير أولاً', 'error');
-                return;
-            }
-
-            const username = document.getElementById('user-username').value.trim();
-            const userIndex = usersDatabase.findIndex(u => u.username === username);
-
-            if (userIndex === -1) {
-                showToast('المستخدم غير موجود، تأكد من الاسم أو اختره من القائمة', 'error');
-                return;
-            }
-
-            const perms = getSelectedPermissions();
-            usersDatabase[userIndex].permissions = perms;
-
-            saveUsersToStorage();
-            recordActivity(currentUser, 'تعديل مستخدم', `تم تحديث صلاحيات المستخدم "${username}" (${perms.length} صلاحية)`);
-            showToast(`تم تحديث صلاحيات المستخدم "${username}" بنجاح`, 'success');
-        });
-
-        // 5. حذف مستخدم مع نافذة تأكيد مخصصة
-        const confirmModal = document.getElementById('confirm-modal');
-        const confirmMessage = document.getElementById('confirm-message');
-        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
-        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
-
-        document.getElementById('delete-btn').addEventListener('click', () => {
-            if (!isAdminVerified) {
-                showToast('يرجى التحقق من هوية المدير أولاً', 'error');
-                return;
-            }
-
-            const username = document.getElementById('user-username').value.trim();
-            if (!username) {
-                showToast('يرجى إدخال أو اختيار اسم المستخدم المراد حذفه', 'error');
-                return;
-            }
-
-            if (username === 'مدير النظام') {
-                showToast('لا يمكن حذف حساب مدير النظام الأساسي', 'error');
-                return;
-            }
-
-            confirmMessage.textContent = `هل أنت متأكد من رغبتك في حذف المستخدم "${username}"؟ لا يمكن التراجع عن هذه الخطوة.`;
-            confirmModal.classList.remove('hidden');
-            confirmModal.classList.add('flex');
-        });
-
-        cancelDeleteBtn.addEventListener('click', () => {
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-        });
-
-        confirmDeleteBtn.addEventListener('click', () => {
-            const username = document.getElementById('user-username').value.trim();
-            const userIndex = usersDatabase.findIndex(u => u.username === username);
-
-            if (userIndex !== -1) {
-                usersDatabase.splice(userIndex, 1);
-                saveUsersToStorage();
-                clearUserForm();
-                recordActivity(currentUser, 'حذف مستخدم', `تم حذف المستخدم "${username}" من المنظومة`);
-                showToast(`تم حذف المستخدم "${username}" بنجاح`, 'success');
-            }
-
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-        });
-
-        // زر خروج في إدارة المستخدمين
-        document.getElementById('exit-btn').addEventListener('click', () => {
-            clearUserForm();
-            recordActivity(currentUser, 'تنقل', 'تفريغ حقول نموذج إدارة المستخدمين عبر زر خروج');
-            showToast('تم تفريغ الحقول', 'info');
-        });
-
-        // عرض وتصفية وتصدير ومسح سجل النشاطات الزمني
-        const auditSearchInput = document.getElementById('audit-search-input');
-        const auditTypeFilter = document.getElementById('audit-type-filter');
-        const auditTableBody = document.getElementById('audit-table-body');
-        const auditShownCount = document.getElementById('audit-shown-count');
-
-        function renderAuditTable() {
-            if (!auditTableBody) return;
-            const q = (auditSearchInput ? auditSearchInput.value.trim().toLowerCase() : '');
-            const typeVal = (auditTypeFilter ? auditTypeFilter.value : '');
-
-            const filtered = auditLog.filter(item => {
-                const matchesType = !typeVal || item.actionType === typeVal;
-                const matchesQuery = !q ||
-                    String(item.actor).toLowerCase().includes(q) ||
-                    String(item.details).toLowerCase().includes(q) ||
-                    String(item.timestamp).toLowerCase().includes(q);
-                return matchesType && matchesQuery;
-            });
-
-            if (auditShownCount) auditShownCount.textContent = filtered.length;
-
-            if (filtered.length === 0) {
-                auditTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-8 px-4 text-center text-slate-400 font-semibold">
-                            لا توجد حركات مسجلة مطابقة للبحث حالياً
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            auditTableBody.innerHTML = filtered.map((item, idx) => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="py-3 px-4 font-bold text-slate-500">${idx + 1}</td>
-                    <td class="py-3 px-4 font-extrabold text-[#13315c]">${escapeHtml(item.actor)}</td>
-                    <td class="py-3 px-4">
-                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#0d6efd] border border-blue-200">
-                            ${escapeHtml(item.actionType)}
-                        </span>
-                    </td>
-                    <td class="py-3 px-4 text-slate-700 font-semibold">${escapeHtml(item.details)}</td>
-                    <td class="py-3 px-4 text-slate-600 font-bold whitespace-nowrap" dir="ltr">${escapeHtml(item.timestamp)}</td>
-                </tr>
-            `).join('');
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        if (auditSearchInput) auditSearchInput.addEventListener('input', renderAuditTable);
-        if (auditTypeFilter) auditTypeFilter.addEventListener('change', renderAuditTable);
-
-        document.getElementById('export-audit-btn').addEventListener('click', () => {
-            if (auditLog.length === 0) {
-                showToast('لا توجد سجلات لتصديرها', 'info');
-                return;
-            }
-            const headers = ['المستخدم المنفذ', 'نوع الإجراء', 'التفاصيل', 'التاريخ والوقت'];
-            const rows = auditLog.map(r => [r.actor, r.actionType, r.details, r.timestamp]);
-            const csvContent = '\uFEFF' + [headers, ...rows]
-                .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-                .join('\n');
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `سجل_النشاطات_${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-
-            recordActivity(currentUser, 'إدارة السجل', `تم تصدير سجل النشاطات (${auditLog.length} حركة) إلى ملف CSV`);
-            showToast('تم تصدير السجل بنجاح', 'success');
-        });
-
-        document.getElementById('clear-audit-btn').addEventListener('click', () => {
-            const actorName = currentUser || 'مدير النظام';
-            auditLog = [];
-            saveAuditLogToStorage();
-            recordActivity(actorName, 'إدارة السجل', 'تم مسح السجل السابق وتوثيق عملية المسح بالوقت والتاريخ');
-            showToast('تم مسح سجل النشاطات وتوثيق العملية', 'info');
-        });
-
-        // تهيئة أولية للقوائم والسجل
-        populateLoginUsers();
-        populatePasswordUsers();
-        updateQuickUserSelect();
-        renderAuditTable();
-    </script>
 </body>
 </html>
