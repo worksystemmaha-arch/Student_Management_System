@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>إدارة المستخدمين - مدرسة الريف الجديد للتعليم الخاص</title>
-    
+
     <!-- خط Cairo من Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
+
     <!-- مكتبة أيقونات FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -28,13 +28,11 @@
                             900: '#13315c',
                             950: '#0f2544',
                         },
-                        brand: {
-                            blue: '#0d6efd',
-                            blueHover: '#0b5ed7',
-                            green: '#198754',
-                            greenHover: '#157347',
-                            red: '#dc3545',
-                            redHover: '#bb2d3b',
+                        softblue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
                         }
                     }
                 }
@@ -44,36 +42,36 @@
 </head>
 <body class="font-cairo bg-[#eef2f6] text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
 
-    <!-- حاوية الإشعارات (Toast Notifications) بديلاً عن alert() -->
+    <!-- حاوية الإشعارات -->
     <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
-    <!-- نافذة تأكيد الحذف المخصصة بديلاً عن confirm() -->
+    <!-- نافذة تأكيد الحذف -->
     <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
-            <div class="flex items-center gap-3 text-red-600 mb-3">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
                 <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
-                <h3 class="text-lg font-bold">تأكيد حذف المستخدم</h3>
+                <h3 class="text-lg font-extrabold">تأكيد حذف المستخدم</h3>
             </div>
             <p id="confirm-message" class="text-slate-600 text-sm mb-6 leading-relaxed">
                 هل أنت متأكد من رغبتك في حذف هذا المستخدم؟ لا يمكن التراجع عن هذه الخطوة.
             </p>
             <div class="flex items-center justify-end gap-3">
-                <button id="cancel-delete-btn" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-sm transition">
+                <button id="cancel-delete-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold text-sm transition">
                     إلغاء
                 </button>
-                <button id="confirm-delete-btn" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 font-semibold text-sm transition">
+                <button id="confirm-delete-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white hover:bg-rose-700 font-bold text-sm transition">
                     نعم، احذف المستخدم
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- نافذة تغيير كلمة المرور المتكاملة المرتبطة بقاعدة البيانات -->
-    <div id="password-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+    <!-- نافذة تغيير كلمة المرور -->
+    <div id="password-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
                 <div class="flex items-center gap-2 text-[#13315c]">
-                    <i class="fa-solid fa-key text-lg"></i>
+                    <i class="fa-solid fa-key text-lg text-[#2563eb]"></i>
                     <h3 class="text-lg font-extrabold">تغيير كلمة المرور</h3>
                 </div>
                 <button id="close-password-modal" type="button" class="text-slate-400 hover:text-slate-700 transition">
@@ -84,40 +82,38 @@
             <div class="space-y-3.5 text-sm">
                 <div>
                     <label for="pw-username-select" class="block font-bold text-slate-700 mb-1">اختر المستخدم</label>
-                    <select id="pw-username-select" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
-                        <!-- يتم تعبئتها برمجياً -->
-                    </select>
+                    <select id="pw-username-select" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563eb]"></select>
                 </div>
 
                 <div>
                     <label for="pw-username-manual" class="block font-bold text-slate-700 mb-1">أو أدخل اسم المستخدم يدوياً</label>
                     <input type="text" id="pw-username-manual" placeholder="مثال: مدير النظام أو مها شهوب"
-                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                        class="w-full px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
                 </div>
 
                 <div>
                     <label for="pw-current" class="block font-bold text-slate-700 mb-1">كلمة المرور الحالية</label>
                     <input type="password" id="pw-current" placeholder="أدخل كلمة المرور الحالية"
-                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                        class="w-full px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
                 </div>
 
                 <div>
                     <label for="pw-new" class="block font-bold text-slate-700 mb-1">كلمة المرور الجديدة</label>
                     <input type="password" id="pw-new" placeholder="أدخل كلمة المرور الجديدة"
-                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                        class="w-full px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
                 </div>
 
                 <div>
                     <label for="pw-confirm" class="block font-bold text-slate-700 mb-1">تأكيد كلمة المرور الجديدة</label>
                     <input type="password" id="pw-confirm" placeholder="أعد إدخال كلمة المرور الجديدة"
-                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                        class="w-full px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button id="cancel-password-btn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold transition">
+                    <button id="cancel-password-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold transition">
                         إلغاء
                     </button>
-                    <button id="save-password-btn" type="button" class="px-5 py-2 rounded-lg bg-[#0d6efd] hover:bg-[#0b5ed7] text-white font-bold shadow-sm transition flex items-center gap-2">
+                    <button id="save-password-btn" type="button" class="px-5 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold shadow-sm transition flex items-center gap-2">
                         <i class="fa-solid fa-check"></i>
                         <span>حفظ كلمة المرور</span>
                     </button>
@@ -126,14 +122,14 @@
         </div>
     </div>
 
-    <!-- شاشة تسجيل الدخول المسبقة (بدون لوجو) -->
+    <!-- شاشة تسجيل الدخول المسبقة -->
     <div id="login-screen" class="fixed inset-0 z-40 bg-[#eef2f6] flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-[0_12px_36px_rgba(19,49,92,0.14)] border border-slate-200 w-full max-w-[540px] p-6 sm:p-8">
-            <div class="border border-slate-200 rounded-xl py-3.5 px-4 text-center mb-6 bg-slate-50">
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 w-full max-w-[540px] p-6 sm:p-8">
+            <div class="border border-[#dbeafe] rounded-xl py-4 px-4 text-center mb-6 bg-[#eff6ff]">
                 <h1 class="text-[#13315c] font-extrabold text-lg sm:text-xl">
                     مدرسة الريف الجديد للتعليم الخاص
                 </h1>
-                <p class="text-xs text-slate-500 font-semibold mt-1">تسجيل الدخول إلى المنظومة المدرسية</p>
+                <p class="text-xs text-slate-600 font-semibold mt-1">تسجيل الدخول إلى المنظومة المدرسية</p>
             </div>
 
             <div class="space-y-4 mb-6">
@@ -141,819 +137,1257 @@
                     <label for="login-username" class="text-[#13315c] font-bold text-sm sm:w-28 flex-shrink-0">
                         اسم المستخدم
                     </label>
-                    <select id="login-username" class="w-full flex-1 px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
-                        <!-- يتم تعبئتها برمجياً -->
-                    </select>
+                    <select id="login-username" class="w-full flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#2563eb]"></select>
                 </div>
 
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                     <label for="login-password" class="text-[#13315c] font-bold text-sm sm:w-28 flex-shrink-0">
                         كلمة المرور
                     </label>
-                    <input type="password" id="login-password" placeholder="أدخل كلمة المرور"
-                        class="w-full flex-1 px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+                    <div class="relative w-full flex-1">
+                        <input type="password" id="login-password" placeholder="أدخل كلمة المرور"
+                            class="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
+                        <button type="button" data-toggle-pass="login-password" title="إظهار / إخفاء كلمة المرور"
+                            class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#13315c]">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-2">
                     <button id="login-submit-btn" type="button"
-                        class="bg-[#0d6efd] hover:bg-[#0b5ed7] text-white font-bold px-8 py-2.5 rounded-lg shadow-sm transition text-sm flex items-center gap-2">
+                        class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold px-8 py-2.5 rounded-xl shadow-sm transition text-sm flex items-center gap-2">
                         <i class="fa-solid fa-right-to-bracket"></i>
                         <span>موافق</span>
                     </button>
                     <button id="login-exit-btn" type="button"
-                        class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-7 py-2.5 rounded-lg transition text-sm">
+                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold px-7 py-2.5 rounded-xl transition text-sm">
                         خروج
                     </button>
                 </div>
             </div>
 
             <div class="border-t border-slate-200 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-                <button type="button" id="open-password-from-login" class="text-[#0d6efd] hover:text-[#0b5ed7] font-bold underline flex items-center gap-1.5">
+                <button type="button" id="open-password-from-login" class="text-[#2563eb] hover:text-[#1d4ed8] font-bold flex items-center gap-1.5">
                     <i class="fa-solid fa-key"></i>
                     <span>تغيير كلمة المرور</span>
                 </button>
-                <span class="text-slate-500 font-semibold">جميع الحقوق محفوظة لمدرسة الريف الجديد</span>
+                <span id="db-status-login" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold">
+                    وضع التخزين: محلي (جاهز لـ Firebase)
+                </span>
             </div>
         </div>
     </div>
 
-    <!-- حاوية المنظومة الرئيسية (مخفية لحين تسجيل الدخول) -->
+    <!-- حاوية المنظومة الرئيسية -->
     <div id="app-container" class="hidden flex-col min-h-screen">
 
-    <!-- الشريط العلوي (Top Header Bar) -->
-    <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
-        <div class="flex items-center justify-between px-4 lg:px-6 h-16">
-            
-            <!-- اليمين: زر القائمة للموبايل + اسم المدرسة -->
-            <div class="flex items-center gap-3">
-                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-navy-900 hover:bg-slate-100 focus:outline-none">
-                    <i class="fa-solid fa-bars text-xl"></i>
-                </button>
-                
+        <!-- الشريط العلوي -->
+        <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+            <div class="flex items-center justify-between px-4 lg:px-6 h-16">
                 <div class="flex items-center gap-3">
-                    <div class="border-l border-slate-300 pl-4 ml-1">
-                        <h1 class="text-navy-900 font-extrabold text-base md:text-lg leading-tight">
+                    <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-xl text-[#13315c] hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-[#13315c] font-extrabold text-base md:text-lg leading-tight">
                             مدرسة الريف الجديد للتعليم الخاص
                         </h1>
-                    </div>
-                </div>
-            </div>
-
-            <!-- الوسط: أيقونة الساعة والتاريخ -->
-            <div class="hidden md:flex items-center gap-2 text-slate-700 font-bold text-sm lg:text-base">
-                <i class="fa-regular fa-clock text-navy-900 text-lg"></i>
-                <span id="current-date-display">جاري التحميل...</span>
-            </div>
-
-            <!-- اليسار: زر الرئيسية + تغيير كلمة المرور + المستخدم الحالي -->
-            <div class="flex items-center gap-2 sm:gap-3 lg:gap-4">
-                <button id="top-home-btn" type="button" class="bg-[#0d6efd] hover:bg-[#0b5ed7] text-white px-3.5 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
-                    <i class="fa-solid fa-house"></i>
-                    <span>الرئيسية</span>
-                </button>
-
-                <button id="open-password-from-header" type="button" class="bg-slate-100 hover:bg-slate-200 text-[#13315c] border border-slate-300 px-3 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-key"></i>
-                    <span class="hidden sm:inline">كلمة المرور</span>
-                </button>
-                
-                <div id="header-user-menu" onclick="logoutCurrentUser()" title="انقر لتسجيل الخروج" class="flex items-center gap-2 cursor-pointer text-navy-900 font-bold text-xs sm:text-sm hover:text-red-600 transition border-r border-slate-300 pr-2 sm:pr-3 lg:pr-4">
-                    <span id="header-username">مدير النظام</span>
-                    <i class="fa-solid fa-right-from-bracket text-xs text-red-500"></i>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- الحاوية الرئيسية (Sidebar + Main Content) -->
-    <div class="flex flex-1 relative">
-        
-        <!-- خلفية معتمة للموبايل عند فتح القائمة -->
-        <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
-
-        <!-- القائمة الجانبية اليمنى (Right Sidebar) -->
-        <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-64 bg-[#192f4a] text-white flex-shrink-0 transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col shadow-xl">
-            <div class="p-4 lg:hidden flex items-center justify-between border-b border-slate-700">
-                <span class="font-bold text-base">القائمة الرئيسية</span>
-                <button id="close-sidebar-btn" class="text-slate-300 hover:text-white">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
-
-            <nav class="flex-1 overflow-y-auto py-3 space-y-1">
-                <!-- عنصر لوحة التحكم -->
-                <a href="#dashboard" data-view="dashboard" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-house w-5 text-center text-base"></i>
-                    <span>لوحة التحكم</span>
-                </a>
-                <a href="#students" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-users w-5 text-center text-base"></i>
-                    <span>شؤون الطلاب</span>
-                </a>
-                <a href="#teachers" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-graduation-cap w-5 text-center text-base"></i>
-                    <span>المعلمين</span>
-                </a>
-                <a href="#classes" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-people-roof w-5 text-center text-base"></i>
-                    <span>الفصول والشعب</span>
-                </a>
-                <a href="#subjects" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-book-open w-5 text-center text-base"></i>
-                    <span>المواد الدراسية</span>
-                </a>
-                <a href="#grades" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-chart-simple w-5 text-center text-base"></i>
-                    <span>الدرجات والنتائج</span>
-                </a>
-                <a href="#attendance" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-calendar-check w-5 text-center text-base"></i>
-                    <span>الحضور والغياب</span>
-                </a>
-                <a href="#remarks" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-calendar-check w-5 text-center text-base"></i>
-                    <span>ملاحظات وسلكيات </span>
-                </a>
-                <a href="#schedule" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-calendar-days w-5 text-center text-base"></i>
-                    <span>الجدول المدرسي</span>
-                </a>
-                <a href="mahamalyea-finance-updated.html" id="nav-finance" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-wallet w-5 text-center text-base"></i>
-                    <span>المالية</span>
-                </a>
-                <a href="#reports" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-file-lines w-5 text-center text-base"></i>
-                    <span>التقارير</span>
-                </a>
-                <a href="#academic-years" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-calendar-week w-5 text-center text-base"></i>
-                    <span>السنوات الدراسية</span>
-                </a>
-                <a href="#parent-portal" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-qrcode w-5 text-center text-base"></i>
-                    <span>بوابة ولي الأمر و QR</span>
-                </a>
-                <!-- العنصر النشط: إدارة المستخدمين -->
-                <a href="#user-management" id="nav-user-management" data-view="users" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-bold bg-[#d8e8f8] text-[#13315c] border-r-4 border-[#0d6efd] transition">
-                    <i class="fa-solid fa-shield-halved w-5 text-center text-base"></i>
-                    <span>إدارة المستخدمين</span>
-                </a>
-                <!-- سجل النشاطات الزمني -->
-                <a href="#audit-log" id="nav-audit-log" data-view="audit" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-clock-rotate-left w-5 text-center text-base"></i>
-                    <span>سجل النشاطات</span>
-                </a>
-                <a href="#settings" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
-                    <i class="fa-solid fa-gear w-5 text-center text-base"></i>
-                    <span>الإعدادات</span>
-                </a>
-            </nav>
-        </aside>
-
-        <!-- منطقة المحتوى الرئيسي (Main Content Area) -->
-        <main id="user-management-section" class="flex-1 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full">
-            
-            <!-- البانر العلوي (Top Banner) -->
-            <div class="bg-[#13315c] text-white rounded-xl py-4 px-6 mb-5 shadow-md text-center">
-                <div class="flex items-center justify-center gap-4">
-                    <div class="hidden sm:block h-[1px] flex-1 bg-white/30"></div>
-                    <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-users text-3xl"></i>
-                        <div class="text-right sm:text-center">
-                            <h2 class="text-xl md:text-2xl font-extrabold tracking-wide">إدارة المستخدمين</h2>
-                            <p class="text-xs md:text-sm text-slate-200 font-semibold mt-0.5">لوحة تحكم المدير</p>
-                        </div>
-                    </div>
-                    <div class="hidden sm:block h-[1px] flex-1 bg-white/30"></div>
-                </div>
-            </div>
-
-            <!-- البطاقة البيضاء الرئيسية (Main White Container Card) -->
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 md:p-6 space-y-5">
-
-                <!-- القسم 1: التحقق من المدير -->
-                <section class="border border-slate-300 rounded-xl overflow-hidden shadow-sm">
-                    <div class="bg-[#13315c] text-white py-2.5 px-4 flex items-center justify-center gap-2 font-bold text-base">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <span>التحقق من المدير</span>
-                        <span id="admin-verified-badge" class="hidden mr-2 bg-emerald-500 text-white text-xs px-2.5 py-0.5 rounded-full">
-                            <i class="fa-solid fa-check ml-1"></i>تم التحقق
+                        <span id="db-status-header" class="hidden md:inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#eff6ff] text-[#1d4ed8] border border-[#dbeafe]">
+                            Firebase جاهز
                         </span>
                     </div>
-                    
-                    <div class="p-4 md:p-5 bg-white space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-                            <!-- اسم مستخدم المدير -->
-                            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                                <label for="admin-username" class="font-bold text-sm text-slate-800 whitespace-nowrap min-w-[130px]">
-                                    اسم مستخدم المدير:
-                                </label>
-                                <input type="text" id="admin-username" placeholder="أدخل اسم المستخدم" 
-                                    class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue transition bg-slate-50/50">
+                </div>
+
+                <div class="hidden xl:flex items-center gap-2 text-slate-600 font-bold text-sm">
+                    <i class="fa-regular fa-clock text-[#13315c]"></i>
+                    <span id="current-date-display">جاري التحميل...</span>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="top-home-btn" type="button" class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-house"></i>
+                        <span>الرئيسية</span>
+                    </button>
+
+                    <button id="open-password-from-header" type="button" class="bg-slate-100 hover:bg-slate-200 text-[#13315c] border border-slate-300 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-key"></i>
+                        <span class="hidden sm:inline">كلمة المرور</span>
+                    </button>
+
+                    <button id="header-user-menu" type="button" onclick="logoutCurrentUser()" title="انقر لتسجيل الخروج"
+                        class="flex items-center gap-2 cursor-pointer text-[#13315c] font-bold text-xs sm:text-sm hover:text-rose-600 transition border-r border-slate-300 pr-2 sm:pr-3">
+                        <span id="header-username">مدير النظام</span>
+                        <i class="fa-solid fa-right-from-bracket text-xs text-rose-500"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-1 relative">
+            <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+            <!-- القائمة الجانبية اليمنى -->
+            <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-64 bg-[#192f4a] text-white flex-shrink-0 transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col shadow-lg">
+                <div class="p-4 lg:hidden flex items-center justify-between border-b border-slate-700">
+                    <span class="font-bold text-base">القائمة الرئيسية</span>
+                    <button id="close-sidebar-btn" type="button" class="text-slate-300 hover:text-white">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <nav class="flex-1 overflow-y-auto py-3 space-y-1">
+                    <a href="#dashboard" data-view="dashboard" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-house w-5 text-center"></i>
+                        <span>لوحة التحكم</span>
+                    </a>
+                    <a href="#students" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-users w-5 text-center"></i>
+                        <span>شؤون الطلاب</span>
+                    </a>
+                    <a href="#teachers" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-graduation-cap w-5 text-center"></i>
+                        <span>المعلمين</span>
+                    </a>
+                    <a href="#classes" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-people-roof w-5 text-center"></i>
+                        <span>الفصول والشعب</span>
+                    </a>
+                    <a href="#subjects" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-book-open w-5 text-center"></i>
+                        <span>المواد الدراسية</span>
+                    </a>
+                    <a href="#grades" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-chart-simple w-5 text-center"></i>
+                        <span>الدرجات والنتائج</span>
+                    </a>
+                    <a href="#attendance" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-calendar-check w-5 text-center"></i>
+                        <span>الحضور والغياب</span>
+                    </a>
+                    <a href="#remarks" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-clipboard-list w-5 text-center"></i>
+                        <span>ملاحظات وسلوكيات</span>
+                    </a>
+                    <a href="#schedule" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+                        <span>الجدول المدرسي</span>
+                    </a>
+                    <a href="mahamalyea-finance-updated.html" id="nav-finance" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-wallet w-5 text-center"></i>
+                        <span>المالية</span>
+                    </a>
+                    <a href="#reports" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-file-lines w-5 text-center"></i>
+                        <span>التقارير</span>
+                    </a>
+                    <a href="#academic-years" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-calendar-week w-5 text-center"></i>
+                        <span>السنوات الدراسية</span>
+                    </a>
+                    <a href="QRFM.html" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-qrcode w-5 text-center"></i>
+                        <span>بوابة ولي الأمر و QR</span>
+                    </a>
+                    <a href="#user-management" id="nav-user-management" data-view="users" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-bold bg-[#dbeafe] text-[#13315c] border-r-4 border-[#2563eb] transition">
+                        <i class="fa-solid fa-shield-halved w-5 text-center"></i>
+                        <span>إدارة المستخدمين</span>
+                    </a>
+                    <a href="#audit-log" id="nav-audit-log" data-view="audit" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+                        <span>سجل النشاطات</span>
+                    </a>
+                    <a href="#settings" data-view="module" class="nav-item flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-gear w-5 text-center"></i>
+                        <span>الإعدادات</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- القسم الرئيسي: إدارة المستخدمين -->
+            <main id="user-management-section" class="flex-1 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+
+                <div class="bg-[#13315c] text-white rounded-2xl py-4 px-6 mb-5 shadow-sm text-center">
+                    <div class="flex items-center justify-center gap-4">
+                        <div class="hidden sm:block h-[1px] flex-1 bg-white/25"></div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-users text-2xl text-[#93c5fd]"></i>
+                            <div>
+                                <h2 class="text-xl md:text-2xl font-extrabold">إدارة المستخدمين</h2>
+                                <p class="text-xs md:text-sm text-slate-200 font-semibold mt-0.5">لوحة تحكم المدير والصلاحيات</p>
+                            </div>
+                        </div>
+                        <div class="hidden sm:block h-[1px] flex-1 bg-white/25"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 md:p-6 space-y-5">
+
+                    <!-- القسم 1: التحقق من المدير -->
+                    <section class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-[#eff6ff] text-[#13315c] border-b border-[#dbeafe] py-2.5 px-4 flex items-center justify-center gap-2 font-extrabold text-sm md:text-base">
+                            <i class="fa-solid fa-shield-halved text-[#2563eb]"></i>
+                            <span>التحقق من المدير</span>
+                            <span id="admin-verified-badge" class="hidden mr-2 bg-emerald-600 text-white text-xs px-2.5 py-0.5 rounded-full">
+                                <i class="fa-solid fa-check ml-1"></i>تم التحقق
+                            </span>
+                        </div>
+
+                        <div class="p-4 md:p-5 bg-white space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                                    <label for="admin-username" class="font-bold text-sm text-slate-700 whitespace-nowrap min-w-[130px]">
+                                        اسم مستخدم المدير:
+                                    </label>
+                                    <input type="text" id="admin-username" placeholder="أدخل اسم المستخدم"
+                                        class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#2563eb] bg-slate-50/70">
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                                    <label for="admin-password" class="font-bold text-sm text-slate-700 whitespace-nowrap min-w-[115px]">
+                                        كلمة مرور المدير:
+                                    </label>
+                                    <div class="relative w-full">
+                                        <input type="password" id="admin-password" placeholder="أدخل كلمة المرور"
+                                            class="w-full pl-10 pr-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#2563eb] bg-slate-50/70">
+                                        <button type="button" data-toggle-pass="admin-password"
+                                            class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#13315c]">
+                                            <i class="fa-regular fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- كلمة مرور المدير -->
+                            <button id="verify-admin-btn" type="button"
+                                class="w-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-solid fa-check"></i>
+                                <span>تأكيد الدخول</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- القسم 2: بيانات المستخدم -->
+                    <section class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-[#eff6ff] text-[#13315c] border-b border-[#dbeafe] py-2.5 px-4 flex flex-wrap items-center justify-between gap-2 font-extrabold text-sm md:text-base">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-user-plus text-[#2563eb]"></i>
+                                <span>بيانات المستخدم</span>
+                            </div>
+                            <select id="quick-user-select" class="bg-white text-[#13315c] text-xs font-bold border border-[#bfdbfe] rounded-lg px-3 py-1 focus:outline-none">
+                                <option value="">-- مستخدم جديد --</option>
+                            </select>
+                        </div>
+
+                        <div class="p-4 md:p-5 bg-white space-y-4">
                             <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                                <label for="admin-password" class="font-bold text-sm text-slate-800 whitespace-nowrap min-w-[115px]">
-                                    كلمة مرور المدير:
+                                <label for="user-username" class="font-bold text-sm text-slate-700 whitespace-nowrap min-w-[115px]">
+                                    اسم المستخدم:
                                 </label>
                                 <div class="relative w-full">
-                                    <input type="password" id="admin-password" placeholder="أدخل كلمة المرور" 
-                                        class="w-full pl-9 pr-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue transition bg-slate-50/50">
-                                    <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input type="text" id="user-username" placeholder="اسم المستخدم الجديد"
+                                        class="w-full pl-9 pr-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#2563eb] bg-slate-50/70">
+                                    <i class="fa-solid fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                                <label for="user-password" class="font-bold text-sm text-slate-700 whitespace-nowrap min-w-[115px]">
+                                    كلمة المرور:
+                                </label>
+                                <div class="relative w-full">
+                                    <input type="password" id="user-password" placeholder="كلمة مرور المستخدم الجديد (أو تبقى 1234 تلقائياً)"
+                                        autocomplete="new-password"
+                                        class="w-full pl-10 pr-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#2563eb] bg-slate-50/70">
+                                    <button type="button" data-toggle-pass="user-password"
+                                        class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#13315c]">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
+                    </section>
 
-                        <!-- زر تأكيد الدخول -->
-                        <button id="verify-admin-btn" type="button" 
-                            class="w-full bg-[#0d6efd] hover:bg-[#0b5ed7] text-white font-bold py-2.5 px-4 rounded-lg shadow-sm transition flex items-center justify-center gap-2 text-sm md:text-base">
-                            <i class="fa-solid fa-check"></i>
-                            <span>تأكيد الدخول</span>
+                    <!-- القسم 3: تحديد الصلاحيات -->
+                    <section class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-[#eff6ff] text-[#13315c] border-b border-[#dbeafe] py-2.5 px-4 flex items-center justify-between font-extrabold text-sm md:text-base">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-shield-check text-[#2563eb]"></i>
+                                <span>تحديد الصلاحيات</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="selected-perms-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#1d4ed8] border border-[#bfdbfe]">
+                                    0 صلاحية
+                                </span>
+                                <button type="button" id="toggle-all-perms-btn" class="text-xs bg-white hover:bg-[#dbeafe] text-[#13315c] border border-[#bfdbfe] px-2.5 py-1 rounded-lg transition">
+                                    تحديد الكل
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-5 md:p-6 bg-white">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-0">
+                                <div class="space-y-3 md:pl-8 md:border-l md:border-slate-200">
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">لوحة التحكم</span>
+                                        <input type="checkbox" name="permission" value="dashboard" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">شؤون الطلاب</span>
+                                        <input type="checkbox" name="permission" value="students" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">المعلمين</span>
+                                        <input type="checkbox" name="permission" value="teachers" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">الفصول والشعب</span>
+                                        <input type="checkbox" name="permission" value="classes" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">المواد الدراسية</span>
+                                        <input type="checkbox" name="permission" value="subjects" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">الدرجات والنتائج</span>
+                                        <input type="checkbox" name="permission" value="grades" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">الحضور والغياب</span>
+                                        <input type="checkbox" name="permission" value="attendance" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                </div>
+
+                                <div class="space-y-3 md:pr-8">
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">الجدول المدرسي</span>
+                                        <input type="checkbox" name="permission" value="schedule" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">المالية</span>
+                                        <input type="checkbox" name="permission" value="finance" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">التقارير</span>
+                                        <input type="checkbox" name="permission" value="reports" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">السنوات الدراسية</span>
+                                        <input type="checkbox" name="permission" value="academic_years" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">بوابة ولي الأمر و QR</span>
+                                        <input type="checkbox" name="permission" value="parent_portal" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">إدارة المستخدمين</span>
+                                        <input type="checkbox" name="permission" value="users" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 transition">
+                                        <span class="font-bold text-slate-700 text-sm group-hover:text-[#2563eb]">الإعدادات</span>
+                                        <input type="checkbox" name="permission" value="settings" class="perm-cb w-4 h-4 rounded border-slate-400 text-[#2563eb] cursor-pointer">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- أزرار العمليات السفلية -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                        <button id="edit-btn" type="button"
+                            class="bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-pen"></i>
+                            <span>تعديل</span>
+                        </button>
+
+                        <button id="save-btn" type="button"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>حفظ</span>
+                        </button>
+
+                        <button id="delete-btn" type="button"
+                            class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>حذف</span>
+                        </button>
+
+                        <button id="exit-btn" type="button"
+                            class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>تفريغ</span>
                         </button>
                     </div>
-                </section>
+                </div>
+            </main>
 
-                <!-- القسم 2: بيانات المستخدم -->
-                <section class="border border-slate-300 rounded-xl overflow-hidden shadow-sm">
-                    <div class="bg-[#13315c] text-white py-2.5 px-4 flex items-center justify-between font-bold text-base">
-                        <div class="w-6 hidden sm:block"></div>
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-user-plus"></i>
-                            <span>بيانات المستخدم</span>
+            <!-- قسم لوحة التحكم -->
+            <main id="dashboard-section" class="hidden flex-1 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+                <div class="bg-[#13315c] text-white rounded-2xl py-4 px-6 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-gauge-high text-2xl text-[#93c5fd]"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">لوحة التحكم الرئيسية</h2>
+                            <p class="text-xs text-slate-200">نظرة عامة على مدرسة الريف الجديد للتعليم الخاص</p>
                         </div>
-                        <!-- قائمة سريعة لاختيار مستخدم مسجل للتعديل/الحذف -->
-                        <select id="quick-user-select" class="bg-navy-800 text-white text-xs border border-slate-500 rounded-md px-2 py-1 focus:outline-none">
-                            <option value="">-- مستخدم جديد --</option>
-                        </select>
                     </div>
-                  <div class="p-4 md:p-5 bg-white">
-    <div class="grid grid-cols-1 gap-4 items-center">
-        <!-- اسم المستخدم -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-            <label for="user-username" class="font-bold text-sm text-slate-800 whitespace-nowrap min-w-[110px]">
-                اسم المستخدم:
-            </label>
-            <div class="relative w-full">
-                <input type="text" id="user-username" placeholder="اسم المستخدم الجديد" 
-                    class="w-full pl-9 pr-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue transition bg-slate-50/50">
-                <i class="fa-solid fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            </div>
-        </div>
+                </div>
 
-        <!-- كلمة المرور -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-            <label for="user-password" class="font-bold text-sm text-slate-800 whitespace-nowrap min-w-[110px]">
-                كلمة المرور:
-            </label>
-            <div class="relative w-full">
-                <input type="password" id="user-password" placeholder="كلمة مرور المستخدم الجديد"
-                    oncopy="return false;"
-                    oncut="return false;"
-                    onpaste="return false;"
-                    oncontextmenu="return false;"
-                    autocomplete="new-password"
-                    class="w-full pl-9 pr-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue transition bg-slate-50/50 select-none">
-                <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            </div>
-        </div>
-    </div>
-</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold mb-1">إجمالي المستخدمين</p>
+                            <h3 id="dash-users-count" class="text-2xl font-extrabold text-[#13315c]">2</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-[#eff6ff] text-[#2563eb] flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold mb-1">الطلاب المسجلين</p>
+                            <h3 class="text-2xl font-extrabold text-[#13315c]">485</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold mb-1">أعضاء هيئة التدريس</p>
+                            <h3 class="text-2xl font-extrabold text-[#13315c]">34</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold mb-1">إجمالي الحركات المسجلة</p>
+                            <h3 id="dash-logs-count" class="text-2xl font-extrabold text-[#13315c]">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-[#eff6ff] text-[#1d4ed8] flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                    </div>
+                </div>
+            </main>
 
-                </section>
-
-                <!-- القسم 3: تحديد الصلاحيات -->
-                <section class="border border-slate-300 rounded-xl overflow-hidden shadow-sm">
-                    <div class="bg-[#13315c] text-white py-2.5 px-4 flex items-center justify-between font-bold text-base">
-                        <button type="button" id="toggle-all-perms-btn" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded transition">
-                            تحديد الكل
+            <!-- قسم سجل النشاطات -->
+            <main id="audit-log-section" class="hidden flex-1 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-5">
+                <div class="bg-[#13315c] text-white rounded-2xl py-4 px-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-clock-rotate-left text-2xl text-[#93c5fd]"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">سجل النشاطات الزمني</h2>
+                            <p class="text-xs text-slate-200">توثيق كل حركة يقوم بها المستخدم مع التاريخ والوقت</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="export-audit-btn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-export"></i>
+                            <span>تصدير CSV</span>
                         </button>
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-shield-check"></i>
-                            <span>تحديد الصلاحيات</span>
-                        </div>
-                        <div class="w-16 hidden sm:block"></div>
+                        <button id="clear-audit-btn" type="button" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-broom"></i>
+                            <span>مسح السجل</span>
+                        </button>
                     </div>
+                </div>
 
-                    <div class="p-5 md:p-6 bg-white">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-0 relative">
-                            
-                            <!-- العمود الأيمن -->
-                            <div class="space-y-3 md:pl-8 md:border-l md:border-slate-200">
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 md:mr-auto w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">لوحة التحكم</span>
-                                    <input type="checkbox" name="permission" value="dashboard" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 md:mr-auto w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">شؤون الطلاب</span>
-                                    <input type="checkbox" name="permission" value="students" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 md:mr-auto w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">المعلمين</span>
-                                    <input type="checkbox" name="permission" value="teachers" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 md:mr-auto w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">الفصول والشعب</span>
-                                    <input type="checkbox" name="permission" value="classes" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 md:mr-auto w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">المواد الدراسية</span>
-                                    <input type="checkbox" name="permission" value="subjects" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 md:mr-auto w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">الدرجات والنتائج</span>
-                                    <input type="checkbox" name="permission" value="grades" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 md:mr-auto w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">الحضور والغياب</span>
-                                    <input type="checkbox" name="permission" value="attendance" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                            </div>
-
-                            <!-- العمود الأيسر -->
-                            <div class="space-y-3 md:pr-8">
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">الجدول المدرسي</span>
-                                    <input type="checkbox" name="permission" value="schedule" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">المالية</span>
-                                    <input type="checkbox" name="permission" value="finance" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">التقارير</span>
-                                    <input type="checkbox" name="permission" value="reports" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">السنوات الدراسية</span>
-                                    <input type="checkbox" name="permission" value="academic_years" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">بوابة ولي الأمر و QR</span>
-                                    <input type="checkbox" name="permission" value="parent_portal" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">إدارة المستخدمين</span>
-                                    <input type="checkbox" name="permission" value="users" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                                <label class="flex items-center justify-between cursor-pointer group max-w-xs mx-auto md:mx-0 w-full">
-                                    <span class="font-bold text-slate-800 text-sm group-hover:text-brand-blue transition">الإعدادات</span>
-                                    <input type="checkbox" name="permission" value="settings" class="w-4 h-4 rounded border-slate-400 text-brand-blue focus:ring-brand-blue cursor-pointer">
-                                </label>
-                            </div>
-
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 md:p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="relative">
+                            <input type="text" id="audit-search-input" placeholder="بحث باسم المستخدم أو التفاصيل..."
+                                class="w-full pl-9 pr-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        </div>
+                        <div>
+                            <select id="audit-type-filter" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-slate-50 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
+                                <option value="">كل أنواع الإجراءات</option>
+                                <option value="تسجيل دخول">تسجيل دخول</option>
+                                <option value="تسجيل خروج">تسجيل خروج</option>
+                                <option value="تغيير كلمة المرور">تغيير كلمة المرور</option>
+                                <option value="التحقق من المدير">التحقق من المدير</option>
+                                <option value="إضافة مستخدم">إضافة مستخدم</option>
+                                <option value="تعديل مستخدم">تعديل مستخدم</option>
+                                <option value="حذف مستخدم">حذف مستخدم</option>
+                                <option value="تحديد الصلاحيات">تحديد الصلاحيات</option>
+                                <option value="تنقل">تنقل بين الأقسام</option>
+                                <option value="إدارة السجل">إدارة السجل</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-end text-xs font-bold text-slate-600">
+                            <span>عدد السجلات المعروضة: <strong id="audit-shown-count" class="text-[#13315c]">0</strong></span>
                         </div>
                     </div>
-                </section>
 
-                <!-- صف أزرار العمليات السفلية (Bottom Action Buttons Row) -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                    <!-- زر تعديل -->
-                    <button id="edit-btn" type="button" 
-                        class="bg-[#0d6efd] hover:bg-[#0b5ed7] text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base">
-                        <i class="fa-solid fa-pen"></i>
-                        <span>تعديل</span>
-                    </button>
-
-                    <!-- زر حفظ -->
-                    <button id="save-btn" type="button" 
-                        class="bg-[#198754] hover:bg-[#157347] text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>حفظ</span>
-                    </button>
-
-                    <!-- زر حذف -->
-                    <button id="delete-btn" type="button" 
-                        class="bg-[#dc3545] hover:bg-[#bb2d3b] text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base">
-                        <i class="fa-solid fa-trash-can"></i>
-                        <span>حذف</span>
-                    </button>
-
-                    <!-- زر خروج -->
-                    <button id="exit-btn" type="button" 
-                        class="bg-[#f8f9fa] hover:bg-slate-200 text-slate-800 border border-slate-400 font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>خروج</span>
-                    </button>
-                </div>
-
-            </div>
-        </main>
-
-        <!-- قسم لوحة التحكم الرئيسية -->
-        <main id="dashboard-section" class="hidden flex-1 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
-            <div class="bg-[#13315c] text-white rounded-xl py-4 px-6 shadow-md flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-gauge-high text-2xl"></i>
-                    <div>
-                        <h2 class="text-xl font-extrabold">لوحة التحكم الرئيسية</h2>
-                        <p class="text-xs text-slate-200">نظرة عامة على إحصائيات مدرسة الريف الجديد للتعليم الخاص</p>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-[#eff6ff] text-[#13315c] text-xs font-extrabold border-b border-slate-200">
+                                    <th class="py-3 px-4">#</th>
+                                    <th class="py-3 px-4">المستخدم المنفّذ</th>
+                                    <th class="py-3 px-4">نوع الإجراء</th>
+                                    <th class="py-3 px-4">تفاصيل الإجراء</th>
+                                    <th class="py-3 px-4">التاريخ والوقت</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
                     </div>
                 </div>
-            </div>
+            </main>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-slate-500 font-bold mb-1">إجمالي المستخدمين</p>
-                        <h3 id="dash-users-count" class="text-2xl font-extrabold text-navy-900">2</h3>
+            <!-- قسم الأقسام الأخرى -->
+            <main id="module-placeholder-section" class="hidden flex-1 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-10 text-center space-y-4">
+                    <div class="w-16 h-16 rounded-2xl bg-[#eff6ff] text-[#2563eb] flex items-center justify-center text-3xl mx-auto">
+                        <i id="placeholder-icon" class="fa-solid fa-folder-open"></i>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-user-shield"></i>
-                    </div>
+                    <h2 id="placeholder-title" class="text-2xl font-extrabold text-[#13315c]">القسم</h2>
+                    <p class="text-slate-500 text-sm max-w-md mx-auto">
+                        هذا القسم جاهز للربط بقاعدة البيانات الخاصة بمدرسة الريف الجديد للتعليم الخاص، وقد تم توثيق دخولك إليه في سجل النشاطات.
+                    </p>
                 </div>
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-slate-500 font-bold mb-1">الطلاب المسجلين</p>
-                        <h3 class="text-2xl font-extrabold text-navy-900">485</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-users"></i>
-                    </div>
-                </div>
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-slate-500 font-bold mb-1">أعضاء هيئة التدريس</p>
-                        <h3 class="text-2xl font-extrabold text-navy-900">34</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                    </div>
-                </div>
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-slate-500 font-bold mb-1">إجمالي الحركات المسجلة</p>
-                        <h3 id="dash-logs-count" class="text-2xl font-extrabold text-navy-900">0</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                    </div>
-                </div>
-            </div>
-        </main>
-
-        <!-- قسم سجل النشاطات الزمني (Audit Log) -->
-        <main id="audit-log-section" class="hidden flex-1 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-5">
-            <div class="bg-[#13315c] text-white rounded-xl py-4 px-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-clock-rotate-left text-2xl"></i>
-                    <div>
-                        <h2 class="text-xl font-extrabold">سجل النشاطات الزمني</h2>
-                        <p class="text-xs text-slate-200">توثيق دقيق لكل حركة يقوم بها المستخدم مع التاريخ والوقت</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button id="export-audit-btn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-file-export"></i>
-                        <span>تصدير السجل (CSV)</span>
-                    </button>
-                    <button id="clear-audit-btn" type="button" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-broom"></i>
-                        <span>مسح السجل</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 md:p-6 space-y-4">
-                <!-- أدوات البحث والتصفية -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div class="relative">
-                        <input type="text" id="audit-search-input" placeholder="بحث باسم المستخدم أو التفاصيل..."
-                            class="w-full pl-9 pr-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                    </div>
-                    <div>
-                        <select id="audit-type-filter" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm bg-white font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
-                            <option value="">كل أنواع الإجراءات</option>
-                            <option value="تسجيل دخول">تسجيل دخول</option>
-                            <option value="تسجيل خروج">تسجيل خروج</option>
-                            <option value="تغيير كلمة المرور">تغيير كلمة المرور</option>
-                            <option value="التحقق من المدير">التحقق من المدير</option>
-                            <option value="إضافة مستخدم">إضافة مستخدم</option>
-                            <option value="تعديل مستخدم">تعديل مستخدم</option>
-                            <option value="حذف مستخدم">حذف مستخدم</option>
-                            <option value="تحديد الصلاحيات">تحديد الصلاحيات</option>
-                            <option value="تنقل">تنقل بين الأقسام</option>
-                            <option value="إدارة السجل">إدارة السجل</option>
-                        </select>
-                    </div>
-                    <div class="flex items-center justify-end text-xs font-bold text-slate-600">
-                        <span>عدد السجلات المعروضة: <strong id="audit-shown-count" class="text-[#13315c]">0</strong></span>
-                    </div>
-                </div>
-
-                <!-- جدول السجل -->
-                <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                    <table class="w-full text-right border-collapse">
-                        <thead>
-                            <tr class="bg-slate-100 text-[#13315c] text-xs font-extrabold border-b border-slate-200">
-                                <th class="py-3 px-4">#</th>
-                                <th class="py-3 px-4">المستخدم المنفّذ</th>
-                                <th class="py-3 px-4">نوع الإجراء</th>
-                                <th class="py-3 px-4">تفاصيل الإجراء</th>
-                                <th class="py-3 px-4">التاريخ والوقت</th>
-                            </tr>
-                        </thead>
-                        <tbody id="audit-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
-                            <!-- يتم تعبئتها برمجياً -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </main>
-
-        <!-- قسم عرض الأقسام الأخرى -->
-        <main id="module-placeholder-section" class="hidden flex-1 p-4 md:p-6 lg:p-8 max-w-6xl mx-auto w-full">
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-10 text-center space-y-4">
-                <div class="w-16 h-16 rounded-2xl bg-blue-50 text-brand-blue flex items-center justify-center text-3xl mx-auto">
-                    <i id="placeholder-icon" class="fa-solid fa-folder-open"></i>
-                </div>
-                <h2 id="placeholder-title" class="text-2xl font-extrabold text-navy-900">القسم</h2>
-                <p class="text-slate-500 text-sm max-w-md mx-auto">
-                    هذا القسم جاهز للربط البرمجي مع قاعدة البيانات الخاصة بمدرسة الريف الجديد للتعليم الخاص، وقد تم توثيق دخولك إليه في سجل النشاطات.
-                </p>
-            </div>
-        </main>
+            </main>
+        </div>
     </div>
-    </div> <!-- نهاية app-container -->
-// ==========================================
-// 1. دالة التشفير الآمن لكلمات المرور (SHA-256)
-// ==========================================
-async function hashPassword(password) {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(password);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
 
-// ==========================================
-// 2. الإعدادات والمفاتيح والبيانات الافتراضية
-// ==========================================
-const USERS_STORAGE_KEY = 'reef_school_users_v2'; // مفتاح محدث لضمان تفعيل التشفير وصلاحية السلوكيات
-const AUDIT_STORAGE_KEY = 'reef_school_audit_log_v1';
+    <!-- طبقة الربط مع Firebase (ضع إعدادات مشروعك هنا عند الرفع) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const ALL_PERMISSIONS = [
-    'dashboard', 'students', 'teachers', 'classes', 'subjects',
-    'grades', 'attendance', 'behavior', 'schedule', 'finance',
-    'reports', 'academic_years', 'parent_portal', 'users', 'settings'
-];
+        // ضعي true وضعي بيانات مشروع Firebase الخاص بك عند الرفع
+        const ENABLE_FIREBASE = false;
+        const FIREBASE_CONFIG = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
 
-// كلمات المرور الافتراضية مشفرة: مدير النظام (12345) | مها شهوب (1234)
-const DEFAULT_USERS = [
-    {
-        username: 'مدير النظام',
-        password: '', // سيتم تشفير '12345' تلقائياً عند التشغيل الأول
-        rawDefault: '12345',
-        role: 'admin',
-        permissions: [...ALL_PERMISSIONS]
-    },
-    {
-        username: 'مها شهوب',
-        password: '', // سيتم تشفير '1234' تلقائياً عند التشغيل الأول
-        rawDefault: '1234',
-        role: 'admin',
-        permissions: [...ALL_PERMISSIONS]
-    }
-];
-
-let currentUser = null;
-let isAdminVerified = false;
-let usersDatabase = [];
-let auditLog = [];
-
-// ==========================================
-// 3. تهيئة النظام عند تحميل الصفحة
-// ==========================================
-async function initSystem() {
-    usersDatabase = await loadUsers();
-    auditLog = loadAuditLog();
-    
-    populateLoginUsers();
-    populatePasswordUsers();
-    updateQuickUserSelect();
-    renderAuditTable();
-    
-    const dashUsers = document.getElementById('dash-users-count');
-    if (dashUsers) dashUsers.textContent = usersDatabase.length;
-    
-    const dashLogs = document.getElementById('dash-logs-count');
-    if (dashLogs) dashLogs.textContent = auditLog.length;
-
-    lockUserManagementSection(); // قفل قسم الإضافة افتراضياً حتى يتحقق المدير
-}
-
-// ==========================================
-// 4. إدارة الوقت والتاريخ
-// ==========================================
-function formatNowArabic() {
-    const now = new Date();
-    const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-    const dayName = days[now.getDay()];
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    const hh = String(now.getHours()).padStart(2, '0');
-    const min = String(now.getMinutes()).padStart(2, '0');
-    const ss = String(now.getSeconds()).padStart(2, '0');
-    return `${dayName} ${yyyy}/${mm}/${dd} - ${hh}:${min}:${ss}`;
-}
-
-function updateHeaderClock() {
-    const el = document.getElementById('current-date-display');
-    if (el) el.textContent = formatNowArabic();
-}
-updateHeaderClock();
-setInterval(updateHeaderClock, 1000);
-
-// ==========================================
-// 5. التخزين المحلي (LocalStorage) وسجل النشاطات
-// ==========================================
-async function loadUsers() {
-    try {
-        const raw = localStorage.getItem(USERS_STORAGE_KEY);
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        let db = null;
+        if (ENABLE_FIREBASE && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
+            const app = initializeApp(FIREBASE_CONFIG);
+            db = getFirestore(app);
         }
-    } catch (e) {}
 
-    // تشفير الحسابات الافتراضية عند أول تشغيل
-    const initializedUsers = [];
-    for (const u of DEFAULT_USERS) {
-        const hashed = await hashPassword(u.rawDefault);
-        initializedUsers.push({
-            username: u.username,
-            password: hashed,
-            role: u.role,
-            permissions: u.permissions
+        window.FirebaseBridge = {
+            isConnected: () => Boolean(db),
+            async loadCloudState() {
+                if (!db) return null;
+                try {
+                    const snap = await getDoc(doc(db, "school_system", "users_and_audit"));
+                    return snap.exists() ? snap.data() : null;
+                } catch (err) {
+                    console.warn("Firebase read fallback:", err);
+                    return null;
+                }
+            },
+            async saveCloudState(payload) {
+                if (!db) return false;
+                try {
+                    await setDoc(doc(db, "school_system", "users_and_audit"), payload, { merge: true });
+                    return true;
+                } catch (err) {
+                    console.warn("Firebase write fallback:", err);
+                    return false;
+                }
+            }
+        };
+
+        document.dispatchEvent(new Event("firebase-bridge-ready"));
+    </script>
+
+    <script>
+        const USERS_STORAGE_KEY = 'reef_school_users_v1';
+        const AUDIT_STORAGE_KEY = 'reef_school_audit_log_v1';
+
+        const DEFAULT_USERS = [
+            {
+                username: 'مدير النظام',
+                password: '12345',
+                permissions: ['dashboard', 'students', 'teachers', 'classes', 'subjects', 'grades', 'attendance', 'schedule', 'finance', 'reports', 'academic_years', 'parent_portal', 'users', 'settings']
+            },
+            {
+                username: 'مها شهوب',
+                password: '1234',
+                permissions: ['dashboard', 'students', 'teachers', 'classes', 'subjects', 'grades', 'attendance', 'schedule', 'finance', 'reports', 'academic_years', 'parent_portal', 'users', 'settings']
+            }
+        ];
+
+        let currentUser = null;
+        let isAdminVerified = false;
+        let usersDatabase = loadUsers();
+        let auditLog = loadAuditLog();
+
+        function updateDbBadge() {
+            const connected = Boolean(window.FirebaseBridge && window.FirebaseBridge.isConnected());
+            const loginBadge = document.getElementById('db-status-login');
+            const headerBadge = document.getElementById('db-status-header');
+            if (loginBadge) {
+                loginBadge.textContent = connected ? 'متصل بقاعدة بيانات Firebase' : 'وضع التخزين: محلي (جاهز لـ Firebase)';
+            }
+            if (headerBadge) {
+                headerBadge.textContent = connected ? 'Firebase متصل' : 'Firebase جاهز';
+            }
+        }
+
+        document.addEventListener('firebase-bridge-ready', async () => {
+            updateDbBadge();
+            if (window.FirebaseBridge.isConnected()) {
+                const cloud = await window.FirebaseBridge.loadCloudState();
+                if (cloud) {
+                    if (Array.isArray(cloud.users) && cloud.users.length > 0) {
+                        usersDatabase = cloud.users;
+                        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersDatabase));
+                    }
+                    if (Array.isArray(cloud.auditLog)) {
+                        auditLog = cloud.auditLog;
+                        localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(auditLog));
+                    }
+                    populateLoginUsers();
+                    populatePasswordUsers();
+                    updateQuickUserSelect();
+                    renderAuditTable();
+                }
+            }
         });
-    }
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(initializedUsers));
-    return initializedUsers;
-}
 
-function saveUsersToStorage() {
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersDatabase));
-    populateLoginUsers();
-    populatePasswordUsers();
-    updateQuickUserSelect();
-    const dashUsers = document.getElementById('dash-users-count');
-    if (dashUsers) dashUsers.textContent = usersDatabase.length;
-}
-
-function loadAuditLog() {
-    try {
-        const raw = localStorage.getItem(AUDIT_STORAGE_KEY);
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed;
+        function formatNowArabic() {
+            const now = new Date();
+            const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const dayName = days[now.getDay()];
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            return `${dayName} ${yyyy}/${mm}/${dd} - ${hh}:${min}:${ss}`;
         }
-    } catch (e) {}
-    return [];
-}
 
-function saveAuditLogToStorage() {
-    localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(auditLog));
-    const dashLogs = document.getElementById('dash-logs-count');
-    if (dashLogs) dashLogs.textContent = auditLog.length;
-    renderAuditTable();
-}
-
-function recordActivity(actor, actionType, details) {
-    const entry = {
-        id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-        actor: actor || currentUser || 'زائر / غير مسجل',
-        actionType,
-        details,
-        timestamp: formatNowArabic()
-    };
-    auditLog.unshift(entry);
-    saveAuditLogToStorage();
-}
-
-// ==========================================
-// 6. الإشعارات (Toast)
-// ==========================================
-function showToast(message, type = 'success') {
-    const existing = document.getElementById('custom-toast');
-    if (existing) existing.remove();
-
-    const toast = document.createElement('div');
-    toast.id = 'custom-toast';
-    const bgColor = type === 'error' ? 'bg-red-600' : 'bg-emerald-600';
-    toast.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl text-white text-sm font-bold shadow-lg transition-all duration-300 ${bgColor}`;
-    toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-    }, 3500);
-}
-
-// ==========================================
-// 7. تسجيل الدخول والخروج وتطبيق الصلاحيات
-// ==========================================
-const loginScreen = document.getElementById('login-screen');
-const appContainer = document.getElementById('app-container');
-const loginUsernameSelect = document.getElementById('login-username');
-const loginPasswordInput = document.getElementById('login-password');
-const headerUsernameSpan = document.getElementById('header-username');
-
-function populateLoginUsers() {
-    if (!loginUsernameSelect) return;
-    const prev = loginUsernameSelect.value;
-    loginUsernameSelect.innerHTML = '';
-    usersDatabase.forEach(u => {
-        const opt = document.createElement('option');
-        opt.value = u.username;
-        opt.textContent = u.username;
-        loginUsernameSelect.appendChild(opt);
-    });
-    if (prev && usersDatabase.some(u => u.username === prev)) {
-        loginUsernameSelect.value = prev;
-    }
-}
-
-async function handleLogin() {
-    const selectedUser = loginUsernameSelect.value;
-    const password = loginPasswordInput.value;
-
-    if (!password) {
-        showToast('يرجى إدخال كلمة المرور', 'error');
-        loginPasswordInput.focus();
-        return;
-    }
-
-    const hashedInput = await hashPassword(password);
-    const userObj = usersDatabase.find(u => u.username === selectedUser);
-
-    if (!userObj || (userObj.password !== hashedInput && userObj.password !== password)) {
-        showToast('اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
-        loginPasswordInput.value = '';
-        loginPasswordInput.focus();
-        return;
-    }
-
-    currentUser = userObj.username;
-    if (headerUsernameSpan) headerUsernameSpan.textContent = currentUser;
-    
-    loginPasswordInput.value = '';
-    if (loginScreen) loginScreen.classList.add('hidden');
-    if (appContainer) appContainer.classList.remove('hidden');
-
-    applyUserPermissions(userObj.permissions || []);
-    recordActivity(currentUser, 'تسجيل دخول', 'تم تسجيل الدخول بنجاح إلى المنظومة');
-    showToast(`مرحباً بك، ${currentUser}`, 'success');
-}
-
-function handleLogout() {
-    if (currentUser) {
-        recordActivity(currentUser, 'تسجيل خروج', 'تم تسجيل الخروج من المنظومة');
-    }
-    currentUser = null;
-    isAdminVerified = false;
-    lockUserManagementSection();
-    if (appContainer) appContainer.classList.add('hidden');
-    if (loginScreen) loginScreen.classList.remove('hidden');
-}
-
-function applyUserPermissions(permissions) {
-    // إظهار أو إخفاء عناصر القائمة الجانبية حسب صلاحيات المستخدم
-    document.querySelectorAll('[data-section]').forEach(navItem => {
-        const sectionKey = navItem.getAttribute('data-section');
-        if (sectionKey === 'dashboard' || permissions.includes(sectionKey)) {
-            navItem.classList.remove('hidden');
-        } else {
-            navItem.classList.add('hidden');
+        function updateHeaderClock() {
+            const el = document.getElementById('current-date-display');
+            if (el) el.textContent = formatNowArabic();
         }
-    });
-}
+        updateHeaderClock();
+        setInterval(updateHeaderClock, 1000);
 
-if (document.getElementById('login-submit-btn')) {
-    document.getElementById('login-submit-btn').addEventListener('click', handleLogin);
-}
-if (loginPasswordInput) {
-    loginPasswordInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') handleLogin();
-    });
-}
-if (document.getElementById('login-exit-btn')) {
-    document.getElementById('login-exit-btn').addEventListener('click', () => {
-        loginPasswordInput.value = '';
-        showToast('تم مسح البيانات المدخلة', 'success');
-    });
-}
-if (document.getElementById('logout-btn')) {
-    document.getElementById('logout-btn').addEventListener('click', handleLogout);
-}
+        function loadUsers() {
+            try {
+                const raw = localStorage.getItem(USERS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {}
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(DEFAULT_USERS));
+            return [...DEFAULT_USERS];
+        }
 
-// ==========================================
-// 8. التحقق من المدير وقفل/فتح إدارة المستخدمين
-// ==========================================
-function lockUserManagementSection() {
+        function syncCloud() {
+            if (window.FirebaseBridge && window.FirebaseBridge.isConnected()) {
+                window.FirebaseBridge.saveCloudState({
+                    users: usersDatabase,
+                    auditLog,
+                    updatedAt: new Date().toISOString()
+                });
+            }
+        }
 
+        function saveUsersToStorage() {
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersDatabase));
+            syncCloud();
+            populateLoginUsers();
+            populatePasswordUsers();
+            updateQuickUserSelect();
+            const dashUsers = document.getElementById('dash-users-count');
+            if (dashUsers) dashUsers.textContent = usersDatabase.length;
+        }
+
+        function loadAuditLog() {
+            try {
+                const raw = localStorage.getItem(AUDIT_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            return [];
+        }
+
+        function saveAuditLogToStorage() {
+            localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(auditLog));
+            syncCloud();
+            const dashLogs = document.getElementById('dash-logs-count');
+            if (dashLogs) dashLogs.textContent = auditLog.length;
+            renderAuditTable();
+        }
+
+        function recordActivity(actor, actionType, details) {
+            const entry = {
+                id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                actor: actor || currentUser || 'زائر / غير مسجل',
+                actionType,
+                details,
+                timestamp: formatNowArabic()
+            };
+            auditLog.unshift(entry);
+            saveAuditLogToStorage();
+        }
+
+        // إظهار وإخفاء كلمات المرور
+        document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const inputId = btn.getAttribute('data-toggle-pass');
+                const input = document.getElementById(inputId);
+                if (!input) return;
+                const isPass = input.type === 'password';
+                input.type = isPass ? 'text' : 'password';
+                const icon = btn.querySelector('i');
+                if (icon) icon.className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+            });
+        });
+
+        // عداد الصلاحيات المحددة
+        function updatePermsCounter() {
+            const count = document.querySelectorAll('input[name="permission"]:checked').length;
+            const badge = document.getElementById('selected-perms-count');
+            if (badge) badge.textContent = `${count} صلاحية`;
+        }
+        document.querySelectorAll('input[name="permission"]').forEach(cb => {
+            cb.addEventListener('change', updatePermsCounter);
+        });
+
+        const loginScreen = document.getElementById('login-screen');
+        const appContainer = document.getElementById('app-container');
+        const loginUsernameSelect = document.getElementById('login-username');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginSubmitBtn = document.getElementById('login-submit-btn');
+        const loginExitBtn = document.getElementById('login-exit-btn');
+        const headerUsernameSpan = document.getElementById('header-username');
+
+        const passwordModal = document.getElementById('password-modal');
+        const pwUsernameSelect = document.getElementById('pw-username-select');
+        const pwUsernameManual = document.getElementById('pw-username-manual');
+        const pwCurrentInput = document.getElementById('pw-current');
+        const pwNewInput = document.getElementById('pw-new');
+        const pwConfirmInput = document.getElementById('pw-confirm');
+
+        function populateLoginUsers() {
+            const prev = loginUsernameSelect.value;
+            loginUsernameSelect.innerHTML = '';
+            usersDatabase.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.username;
+                opt.textContent = u.username;
+                loginUsernameSelect.appendChild(opt);
+            });
+            if (prev && usersDatabase.some(u => u.username === prev)) {
+                loginUsernameSelect.value = prev;
+            }
+        }
+
+        function populatePasswordUsers() {
+            const prev = pwUsernameSelect.value;
+            pwUsernameSelect.innerHTML = '';
+            usersDatabase.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.username;
+                opt.textContent = u.username;
+                pwUsernameSelect.appendChild(opt);
+            });
+            if (currentUser && usersDatabase.some(u => u.username === currentUser)) {
+                pwUsernameSelect.value = currentUser;
+            } else if (prev && usersDatabase.some(u => u.username === prev)) {
+                pwUsernameSelect.value = prev;
+            }
+        }
+
+        function openPasswordModal(defaultUser = '') {
+            populatePasswordUsers();
+            if (defaultUser && usersDatabase.some(u => u.username === defaultUser)) {
+                pwUsernameSelect.value = defaultUser;
+            } else if (!currentUser && loginUsernameSelect.value) {
+                pwUsernameSelect.value = loginUsernameSelect.value;
+            }
+            pwUsernameManual.value = '';
+            pwCurrentInput.value = '';
+            pwNewInput.value = '';
+            pwConfirmInput.value = '';
+            passwordModal.classList.remove('hidden');
+            passwordModal.classList.add('flex');
+        }
+
+        function closePasswordModal() {
+            passwordModal.classList.add('hidden');
+            passwordModal.classList.remove('flex');
+        }
+
+        document.getElementById('open-password-from-login').addEventListener('click', () => {
+            openPasswordModal(loginUsernameSelect.value);
+        });
+        document.getElementById('open-password-from-header').addEventListener('click', () => {
+            openPasswordModal(currentUser || '');
+        });
+        document.getElementById('close-password-modal').addEventListener('click', closePasswordModal);
+        document.getElementById('cancel-password-btn').addEventListener('click', closePasswordModal);
+
+        document.getElementById('save-password-btn').addEventListener('click', () => {
+            const manualName = pwUsernameManual.value.trim();
+            const targetUsername = manualName || pwUsernameSelect.value;
+            const currentPass = pwCurrentInput.value;
+            const newPass = pwNewInput.value;
+            const confirmPass = pwConfirmInput.value;
+
+            if (!targetUsername || !currentPass || !newPass || !confirmPass) {
+                showToast('يرجى تعبئة جميع حقول تغيير كلمة المرور', 'error');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showToast('كلمة المرور الجديدة وتأكيدها غير متطابقين', 'error');
+                return;
+            }
+            const userIdx = usersDatabase.findIndex(u => u.username === targetUsername);
+            if (userIdx === -1) {
+                showToast(`المستخدم "${targetUsername}" غير موجود في قاعدة البيانات`, 'error');
+                return;
+            }
+            if (usersDatabase[userIdx].password !== currentPass) {
+                showToast('كلمة المرور الحالية غير صحيحة', 'error');
+                return;
+            }
+
+            usersDatabase[userIdx].password = newPass;
+            saveUsersToStorage();
+            closePasswordModal();
+            recordActivity(currentUser || targetUsername, 'تغيير كلمة المرور', `تم تغيير كلمة المرور لحساب "${targetUsername}"`);
+            showToast(`تم تحديث كلمة المرور للمستخدم "${targetUsername}" بنجاح`, 'success');
+        });
+
+        function handleLogin() {
+            const selectedUser = loginUsernameSelect.value;
+            const password = loginPasswordInput.value;
+
+            if (!password) {
+                showToast('يرجى إدخال كلمة المرور', 'error');
+                loginPasswordInput.focus();
+                return;
+            }
+
+            const userObj = usersDatabase.find(u => u.username === selectedUser);
+            if (!userObj || userObj.password !== password) {
+                showToast('اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
+                loginPasswordInput.value = '';
+                loginPasswordInput.focus();
+                return;
+            }
+
+            currentUser = userObj.username;
+            headerUsernameSpan.textContent = currentUser;
+            loginScreen.classList.add('hidden');
+            appContainer.classList.remove('hidden');
+            appContainer.classList.add('flex');
+            loginPasswordInput.value = '';
+
+            recordActivity(currentUser, 'تسجيل دخول', 'تم تسجيل الدخول بنجاح إلى المنظومة');
+            switchMainView('users');
+            showToast(`مرحباً بك، ${currentUser}`, 'success');
+        }
+
+        function logoutCurrentUser() {
+            const actorName = currentUser || 'مستخدم';
+            recordActivity(actorName, 'تسجيل خروج', 'تم تسجيل الخروج من المنظومة');
+            currentUser = null;
+            isAdminVerified = false;
+            document.getElementById('admin-verified-badge').classList.add('hidden');
+            appContainer.classList.add('hidden');
+            appContainer.classList.remove('flex');
+            loginScreen.classList.remove('hidden');
+            loginPasswordInput.value = '';
+            showToast('تم تسجيل الخروج بنجاح', 'info');
+        }
+
+        loginSubmitBtn.addEventListener('click', handleLogin);
+        loginPasswordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        loginExitBtn.addEventListener('click', () => {
+            loginPasswordInput.value = '';
+            showToast('تم مسح حقل كلمة المرور', 'info');
+        });
+
+        function switchMainView(view, title = '', iconClass = 'fa-solid fa-folder-open') {
+            ['user-management-section', 'dashboard-section', 'audit-log-section', 'module-placeholder-section'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            if (view === 'users') {
+                document.getElementById('user-management-section').classList.remove('hidden');
+            } else if (view === 'dashboard') {
+                document.getElementById('dash-users-count').textContent = usersDatabase.length;
+                document.getElementById('dash-logs-count').textContent = auditLog.length;
+                document.getElementById('dashboard-section').classList.remove('hidden');
+            } else if (view === 'audit') {
+                renderAuditTable();
+                document.getElementById('audit-log-section').classList.remove('hidden');
+            } else {
+                document.getElementById('placeholder-title').textContent = title;
+                document.getElementById('placeholder-icon').className = iconClass;
+                document.getElementById('module-placeholder-section').classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('top-home-btn').addEventListener('click', () => {
+            switchMainView('dashboard');
+            recordActivity(currentUser, 'تنقل', 'الانتقال إلى لوحة التحكم الرئيسية');
+        });
+
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+        function toggleSidebar(open) {
+            if (open) {
+                sidebar.classList.remove('translate-x-full');
+                sidebarOverlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                sidebarOverlay.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar(true));
+        document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleSidebar(false));
+        sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
+
+        document.querySelectorAll('.nav-item').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const labelText = link.querySelector('span').textContent.trim();
+                const href = link.getAttribute('href');
+
+                if (href && href.endsWith('.html')) {
+                    recordActivity(currentUser, 'تنقل', `التوجه إلى صفحة "${labelText}" (${href})`);
+                    return;
+                }
+
+                e.preventDefault();
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.remove('bg-[#dbeafe]', 'text-[#13315c]', 'border-r-4', 'border-[#2563eb]', 'font-bold');
+                    el.classList.add('text-slate-200', 'font-semibold');
+                });
+                link.classList.add('bg-[#dbeafe]', 'text-[#13315c]', 'border-r-4', 'border-[#2563eb]', 'font-bold');
+                link.classList.remove('text-slate-200', 'font-semibold');
+
+                const viewType = link.getAttribute('data-view');
+                const iconClass = link.querySelector('i').className;
+
+                if (viewType === 'users') switchMainView('users');
+                else if (viewType === 'dashboard') switchMainView('dashboard');
+                else if (viewType === 'audit') switchMainView('audit');
+                else switchMainView('placeholder', labelText, iconClass);
+
+                recordActivity(currentUser, 'تنقل', `فتح قسم "${labelText}"`);
+                if (window.innerWidth < 1024) toggleSidebar(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-[#13315c] text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-bold pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.getElementById('verify-admin-btn').addEventListener('click', () => {
+            const adminUser = document.getElementById('admin-username').value.trim();
+            const adminPass = document.getElementById('admin-password').value;
+
+            const foundAdmin = usersDatabase.find(
+                u => u.username === adminUser && u.password === adminPass && (u.username === 'مدير النظام' || u.permissions.includes('users'))
+            );
+
+            if (foundAdmin) {
+                isAdminVerified = true;
+                document.getElementById('admin-verified-badge').classList.remove('hidden');
+                recordActivity(currentUser, 'التحقق من المدير', `تم التحقق بنجاح عبر حساب "${adminUser}"`);
+                showToast('تم التحقق من هوية المدير بنجاح', 'success');
+            } else {
+                isAdminVerified = false;
+                document.getElementById('admin-verified-badge').classList.add('hidden');
+                recordActivity(currentUser, 'التحقق من المدير', `محاولة تحقق فاشلة لاسم المستخدم "${adminUser || 'فارغ'}"`);
+                showToast('بيانات المدير غير صحيحة', 'error');
+            }
+        });
+
+        function updateQuickUserSelect() {
+            const select = document.getElementById('quick-user-select');
+            const currentVal = select.value;
+            select.innerHTML = '<option value="">-- مستخدم جديد --</option>';
+            usersDatabase.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.username;
+                opt.textContent = u.username;
+                select.appendChild(opt);
+            });
+            if (currentVal && usersDatabase.some(u => u.username === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        document.getElementById('quick-user-select').addEventListener('change', (e) => {
+            const selected = e.target.value;
+            const userInput = document.getElementById('user-username');
+            const checkboxes = document.querySelectorAll('input[name="permission"]');
+
+            if (!selected) {
+                clearUserForm();
+                return;
+            }
+
+            const userObj = usersDatabase.find(u => u.username === selected);
+            if (userObj) {
+                userInput.value = userObj.username;
+                checkboxes.forEach(cb => {
+                    cb.checked = userObj.permissions.includes(cb.value);
+                });
+                updatePermsCounter();
+                recordActivity(currentUser, 'تعديل مستخدم', `استعراض بيانات وصلاحيات المستخدم "${selected}"`);
+            }
+        });
+
+        function clearUserForm() {
+            document.getElementById('user-username').value = '';
+            document.getElementById('user-password').value = '';
+            document.getElementById('quick-user-select').value = '';
+            document.querySelectorAll('input[name="permission"]').forEach(cb => cb.checked = false);
+            updatePermsCounter();
+        }
+
+        document.getElementById('toggle-all-perms-btn').addEventListener('click', (e) => {
+            const checkboxes = document.querySelectorAll('input[name="permission"]');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            checkboxes.forEach(cb => cb.checked = !allChecked);
+            e.target.textContent = !allChecked ? 'إلغاء الكل' : 'تحديد الكل';
+            updatePermsCounter();
+            recordActivity(currentUser, 'تحديد الصلاحيات', !allChecked ? 'تم تحديد جميع الصلاحيات' : 'تم إلغاء تحديد جميع الصلاحيات');
+        });
+
+        function getSelectedPermissions() {
+            return Array.from(document.querySelectorAll('input[name="permission"]:checked')).map(cb => cb.value);
+        }
+
+        document.getElementById('save-btn').addEventListener('click', () => {
+            if (!isAdminVerified) {
+                showToast('يرجى التحقق من هوية المدير أولاً', 'error');
+                return;
+            }
+            const username = document.getElementById('user-username').value.trim();
+            const customPass = document.getElementById('user-password').value.trim();
+            if (!username) {
+                showToast('يرجى إدخال اسم المستخدم', 'error');
+                return;
+            }
+            if (usersDatabase.some(u => u.username === username)) {
+                showToast('هذا المستخدم موجود مسبقاً، استخدم زر "تعديل"', 'error');
+                return;
+            }
+
+            const perms = getSelectedPermissions();
+            usersDatabase.push({
+                username,
+                password: customPass || '1234',
+                permissions: perms
+            });
+
+            saveUsersToStorage();
+            recordActivity(currentUser, 'إضافة مستخدم', `تم إضافة المستخدم الجديد "${username}" بعدد (${perms.length}) صلاحية`);
+            showToast(`تم حفظ المستخدم "${username}" بنجاح`, 'success');
+        });
+
+        document.getElementById('edit-btn').addEventListener('click', () => {
+            if (!isAdminVerified) {
+                showToast('يرجى التحقق من هوية المدير أولاً', 'error');
+                return;
+            }
+            const username = document.getElementById('user-username').value.trim();
+            const customPass = document.getElementById('user-password').value.trim();
+            const userIndex = usersDatabase.findIndex(u => u.username === username);
+
+            if (userIndex === -1) {
+                showToast('المستخدم غير موجود، تأكد من الاسم أو اختره من القائمة', 'error');
+                return;
+            }
+
+            const perms = getSelectedPermissions();
+            usersDatabase[userIndex].permissions = perms;
+            if (customPass) usersDatabase[userIndex].password = customPass;
+
+            saveUsersToStorage();
+            recordActivity(currentUser, 'تعديل مستخدم', `تم تحديث بيانات وصلاحيات المستخدم "${username}" (${perms.length} صلاحية)`);
+            showToast(`تم تحديث بيانات المستخدم "${username}" بنجاح`, 'success');
+        });
+
+        const confirmModal = document.getElementById('confirm-modal');
+        document.getElementById('delete-btn').addEventListener('click', () => {
+            if (!isAdminVerified) {
+                showToast('يرجى التحقق من هوية المدير أولاً', 'error');
+                return;
+            }
+            const username = document.getElementById('user-username').value.trim();
+            if (!username) {
+                showToast('يرجى إدخال أو اختيار اسم المستخدم المراد حذفه', 'error');
+                return;
+            }
+            if (username === 'مدير النظام') {
+                showToast('لا يمكن حذف حساب مدير النظام الأساسي', 'error');
+                return;
+            }
+            document.getElementById('confirm-message').textContent =
+                `هل أنت متأكد من رغبتك في حذف المستخدم "${username}"؟ لا يمكن التراجع عن هذه الخطوة.`;
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        });
+
+        document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            const username = document.getElementById('user-username').value.trim();
+            const userIndex = usersDatabase.findIndex(u => u.username === username);
+            if (userIndex !== -1) {
+                usersDatabase.splice(userIndex, 1);
+                saveUsersToStorage();
+                clearUserForm();
+                recordActivity(currentUser, 'حذف مستخدم', `تم حذف المستخدم "${username}" من المنظومة`);
+                showToast(`تم حذف المستخدم "${username}" بنجاح`, 'success');
+            }
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+
+        document.getElementById('exit-btn').addEventListener('click', () => {
+            clearUserForm();
+            recordActivity(currentUser, 'تنقل', 'تفريغ حقول نموذج إدارة المستخدمين');
+            showToast('تم تفريغ الحقول', 'info');
+        });
+
+        const auditSearchInput = document.getElementById('audit-search-input');
+        const auditTypeFilter = document.getElementById('audit-type-filter');
+        const auditTableBody = document.getElementById('audit-table-body');
+        const auditShownCount = document.getElementById('audit-shown-count');
+
+        function renderAuditTable() {
+            if (!auditTableBody) return;
+            const q = auditSearchInput ? auditSearchInput.value.trim().toLowerCase() : '';
+            const typeVal = auditTypeFilter ? auditTypeFilter.value : '';
+
+            const filtered = auditLog.filter(item => {
+                const matchesType = !typeVal || item.actionType === typeVal;
+                const matchesQuery = !q ||
+                    String(item.actor).toLowerCase().includes(q) ||
+                    String(item.details).toLowerCase().includes(q) ||
+                    String(item.timestamp).toLowerCase().includes(q);
+                return matchesType && matchesQuery;
+            });
+
+            if (auditShownCount) auditShownCount.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                auditTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 px-4 text-center text-slate-400 font-semibold">
+                            لا توجد حركات مسجلة مطابقة للبحث حالياً
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            auditTableBody.innerHTML = filtered.map((item, idx) => `
+                <tr class="hover:bg-[#eff6ff]/50 transition">
+                    <td class="py-3 px-4 font-bold text-slate-500">${idx + 1}</td>
+                    <td class="py-3 px-4 font-extrabold text-[#13315c]">${escapeHtml(item.actor)}</td>
+                    <td class="py-3 px-4">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#eff6ff] text-[#1d4ed8] border border-[#dbeafe]">
+                            ${escapeHtml(item.actionType)}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-slate-700 font-semibold">${escapeHtml(item.details)}</td>
+                    <td class="py-3 px-4 text-slate-600 font-bold whitespace-nowrap" dir="ltr">${escapeHtml(item.timestamp)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        if (auditSearchInput) auditSearchInput.addEventListener('input', renderAuditTable);
+        if (auditTypeFilter) auditTypeFilter.addEventListener('change', renderAuditTable);
+
+        document.getElementById('export-audit-btn').addEventListener('click', () => {
+            if (auditLog.length === 0) {
+                showToast('لا توجد سجلات لتصديرها', 'info');
+                return;
+            }
+            const headers = ['المستخدم المنفذ', 'نوع الإجراء', 'التفاصيل', 'التاريخ والوقت'];
+            const rows = auditLog.map(r => [r.actor, r.actionType, r.details, r.timestamp]);
+            const csvContent = '\uFEFF' + [headers, ...rows]
+                .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `سجل_النشاطات_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            recordActivity(currentUser, 'إدارة السجل', `تم تصدير سجل النشاطات (${auditLog.length} حركة) إلى ملف CSV`);
+            showToast('تم تصدير السجل بنجاح', 'success');
+        });
+
+        document.getElementById('clear-audit-btn').addEventListener('click', () => {
+            const actorName = currentUser || 'مدير النظام';
+            auditLog = [];
+            saveAuditLogToStorage();
+            recordActivity(actorName, 'إدارة السجل', 'تم مسح السجل السابق وتوثيق عملية المسح');
+            showToast('تم مسح سجل النشاطات وتوثيق العملية', 'info');
+        });
+
+        populateLoginUsers();
+        populatePasswordUsers();
+        updateQuickUserSelect();
+        updatePermsCounter();
+        renderAuditTable();
+    </script>
 </body>
 </html>
